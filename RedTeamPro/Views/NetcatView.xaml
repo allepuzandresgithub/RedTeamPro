@@ -1,0 +1,151 @@
+<UserControl x:Class="RedTeamPro.Views.NetcatView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#080E16">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1" Padding="20,12">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="⬡" Foreground="#00FF88" FontSize="18" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock Text="NETCAT" Foreground="#00FF88" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock Text=" — Listeners · Reverse shells · Interactive" Foreground="#2A4060" FontSize="12" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="270"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,1,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14">
+
+                        <!-- Listener -->
+                        <TextBlock Text="LISTENER" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,8"/>
+
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="50"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Port:" Foreground="#6B8099" FontSize="12" VerticalAlignment="Center"/>
+                            <TextBox x:Name="TxtPort" Grid.Column="1" Style="{StaticResource DarkTextBox}" Text="4444"/>
+                        </Grid>
+
+                        <CheckBox x:Name="ChkAutoTty" Foreground="#00FF88" IsChecked="True" Margin="0,0,0,6">
+                            <TextBlock Text="Auto TTY upgrade al conectar" Foreground="#00FF88" FontSize="12"/>
+                        </CheckBox>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Button x:Name="BtnStart" Content="▶  LISTEN" Style="{StaticResource BtnGreen}"
+                                    Padding="14,8" Margin="0,0,6,0" Click="BtnStart_Click"/>
+                            <Button Content="■  STOP" Style="{StaticResource BtnRed}"
+                                    Padding="14,8" Click="BtnStop_Click"/>
+                        </StackPanel>
+
+                        <TextBlock x:Name="TxtListenerState" Text="" Foreground="#00FF88"
+                                   FontFamily="Cascadia Code, Consolas" FontSize="11" Margin="0,6,0,0"/>
+
+                        <Separator Margin="0,12,0,12"/>
+
+                        <!-- Payloads -->
+                        <TextBlock Text="REVERSE SHELL PAYLOADS" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,8"/>
+
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="40"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="LHOST:" Foreground="#6B8099" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBox x:Name="TxtLhost" Grid.Column="1" Style="{StaticResource DarkTextBox}" Text="10.10.16.24"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="40"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="LPORT:" Foreground="#6B8099" FontSize="11" VerticalAlignment="Center"/>
+                            <TextBox x:Name="TxtLport" Grid.Column="1" Style="{StaticResource DarkTextBox}" Text="4444"/>
+                        </Grid>
+
+                        <Button Content="Generar payloads" Style="{StaticResource BtnBlue}"
+                                Padding="10,6" Click="BtnPayloads_Click"/>
+
+                        <Separator Margin="0,12,0,12"/>
+
+                        <!-- TTY Upgrade -->
+                        <TextBlock Text="TTY UPGRADE (post-shell)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Button Content="Mostrar pasos TTY" Style="{StaticResource BtnYellow}"
+                                Padding="10,6" Click="BtnTty_Click"/>
+
+                        <Separator Margin="0,12,0,12"/>
+                        <Button Content="Clear" Style="{StaticResource BtnBlue}" Padding="10,6" Click="BtnClear_Click"/>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Right panel: status + output + command input -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Status bar -->
+                <Border Grid.Row="0" Background="#060C18" Padding="14,8" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1">
+                    <TextBlock x:Name="TxtStatus" Text="Ready" Foreground="#6B8099"
+                               FontFamily="Consolas" FontSize="12" VerticalAlignment="Center"/>
+                </Border>
+
+                <!-- Output -->
+                <TextBox x:Name="TxtOutput" Grid.Row="1" Style="{StaticResource OutputBox}"
+                         Text="[Netcat] Configura el puerto y pulsa LISTEN.&#x0a;"/>
+
+                <!-- Command input bar -->
+                <Border Grid.Row="2" Background="#050A14" BorderBrush="#1A2A3A" BorderThickness="0,1,0,0" Padding="8,6">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="$ " Foreground="#00FF88"
+                                   FontFamily="Cascadia Code, Consolas" FontSize="13"
+                                   VerticalAlignment="Center" Margin="0,0,4,0"/>
+
+                        <TextBox x:Name="TxtShellCmd" Grid.Column="1"
+                                 Background="#03080F" Foreground="#8BCFFF"
+                                 BorderThickness="0" CaretBrush="#00FF88"
+                                 FontFamily="Cascadia Code, Consolas" FontSize="13"
+                                 VerticalAlignment="Center" Padding="4,2"
+                                 KeyDown="TxtShellCmd_KeyDown"
+                                 ToolTip="Enter → enviar | Ctrl+C → interrupt"/>
+
+                        <Button Content="↵" Grid.Column="2" Style="{StaticResource BtnGreen}"
+                                Padding="12,4" Margin="6,0,4,0" Click="BtnSend_Click"
+                                ToolTip="Enviar comando"/>
+
+                        <Button Content="^C" Grid.Column="3" Style="{StaticResource BtnRed}"
+                                Padding="10,4" Margin="0,0,4,0" Click="BtnCtrlC_Click"
+                                ToolTip="Enviar Ctrl+C (interrupt proceso remoto)"/>
+
+                        <Button Content="TTY ↑" Grid.Column="4" Style="{StaticResource BtnYellow}"
+                                Padding="10,4" Click="BtnManualTty_Click"
+                                ToolTip="Enviar TTY upgrade manualmente (python3 pty.spawn + TERM=xterm)"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

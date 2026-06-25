@@ -1,0 +1,107 @@
+<UserControl x:Class="RedTeamPro.Views.TerminalView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#080E16">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header toolbar -->
+        <Border Grid.Row="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1" Padding="14,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <TextBlock Text="WSL TERMINAL" Foreground="#2A4060" FontSize="10" FontWeight="Bold"
+                               VerticalAlignment="Center" Margin="0,0,16,0"/>
+                    <Ellipse x:Name="ShellDot" Width="8" Height="8" Fill="#FF3355"
+                             VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="TxtShellStatus" Text="Stopped" Foreground="#6B8099"
+                               FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0">
+                    <TextBlock Text="Distro:" Foreground="#6B8099" FontSize="12"
+                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox x:Name="CmbDistro" Width="160" Height="28"
+                              SelectionChanged="CmbDistro_SelectionChanged"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Content="▶  START" Style="{StaticResource BtnGreen}" Height="30"
+                            Padding="12,0" Margin="0,0,6,0" Click="BtnStart_Click"/>
+                    <Button Content="■  STOP" Style="{StaticResource BtnRed}" Height="30"
+                            Padding="12,0" Margin="0,0,6,0" Click="BtnStop_Click"/>
+                    <Button Content="⌫  CLEAR" Style="{StaticResource BtnYellow}" Height="30"
+                            Padding="12,0" Click="BtnClearTerm_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Terminal output -->
+        <Border Grid.Row="1" Background="#030810" Margin="0">
+            <ScrollViewer x:Name="TermScroll"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Auto"
+                          Background="#030810">
+                <RichTextBox x:Name="TermOutput"
+                             Background="#030810"
+                             BorderThickness="0"
+                             Padding="12"
+                             FontFamily="Cascadia Code, Consolas, Courier New"
+                             FontSize="13"
+                             IsReadOnly="True"
+                             IsDocumentEnabled="True"
+                             VerticalScrollBarVisibility="Disabled"
+                             HorizontalScrollBarVisibility="Disabled">
+                    <RichTextBox.Document>
+                        <FlowDocument PageWidth="9999" FontFamily="Cascadia Code, Consolas, Courier New" FontSize="13">
+                            <Paragraph Margin="0" Foreground="#8BCFFF">
+                                <Run>RedTeamPro WSL Terminal — conectando...</Run>
+                            </Paragraph>
+                        </FlowDocument>
+                    </RichTextBox.Document>
+                </RichTextBox>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Input bar -->
+        <Border Grid.Row="2" Background="#050D1A" BorderBrush="#1A2A3A" BorderThickness="0,1,0,0" Padding="8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="TxtPrompt" Grid.Column="0"
+                           Text="$ " Foreground="#00FF88"
+                           FontFamily="Cascadia Code, Consolas" FontSize="14" FontWeight="Bold"
+                           VerticalAlignment="Center" Margin="4,0,4,0"/>
+
+                <TextBox x:Name="TxtInput" Grid.Column="1"
+                         Background="Transparent" Foreground="#D4E1F0"
+                         BorderThickness="0" CaretBrush="#00FF88"
+                         FontFamily="Cascadia Code, Consolas" FontSize="14"
+                         VerticalContentAlignment="Center" Height="32"
+                         IsEnabled="False"
+                         KeyDown="TxtInput_KeyDown"/>
+
+                <Button Grid.Column="2" Content="SEND" Style="{StaticResource BtnGreen}"
+                        Height="32" Padding="12,0" Margin="6,0,0,0" Click="BtnSend_Click"/>
+
+                <Button Grid.Column="3" Content="Ctrl+C" Style="{StaticResource BtnRed}"
+                        Height="32" Padding="8,0" Margin="4,0,0,0"
+                        ToolTip="Send interrupt signal" Click="BtnCtrlC_Click"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

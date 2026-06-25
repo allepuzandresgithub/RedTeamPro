@@ -1,0 +1,116 @@
+<UserControl x:Class="RedTeamPro.Views.NmapView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#080E16">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1" Padding="20,12">
+            <StackPanel Orientation="Horizontal">
+                <Image Source="Assets/Scan Wi-Fi.ico" Width="20" Height="20" Margin="0,0,10,0"/>
+                <TextBlock Text="NMAP SCANNER" Foreground="#00FF88" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock Text=" — Network Mapper" Foreground="#2A4060" FontSize="12" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left panel: options -->
+            <Border Grid.Column="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,1,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16">
+
+                        <TextBlock Text="TARGET" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="TxtTarget" Style="{StaticResource DarkTextBox}"
+                                 Text="{Binding Source={x:Static Application.Current}, Path=dummy}"
+                                 Margin="0,0,0,14" ToolTip="IP, domain, or CIDR range"/>
+
+                        <TextBlock Text="SCAN PROFILE" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <ComboBox x:Name="CmbProfile" Margin="0,0,0,14" SelectionChanged="CmbProfile_Changed">
+                            <ComboBoxItem Content="Quick Scan (-T4 -F)" IsSelected="True"/>
+                            <ComboBoxItem Content="Full Port Scan (-p-)"/>
+                            <ComboBoxItem Content="Service + Scripts (-sV -sC)"/>
+                            <ComboBoxItem Content="Aggressive (-A)"/>
+                            <ComboBoxItem Content="OS Detection"/>
+                            <ComboBoxItem Content="UDP Top 200"/>
+                            <ComboBoxItem Content="Vuln Scripts"/>
+                            <ComboBoxItem Content="SMB Scripts"/>
+                            <ComboBoxItem Content="Custom"/>
+                        </ComboBox>
+
+                        <TextBlock Text="CUSTOM FLAGS" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="TxtCustomFlags" Style="{StaticResource DarkTextBox}"
+                                 Text="-T4 -F" Margin="0,0,0,14"
+                                 ToolTip="Nmap flags (used when Custom is selected)"/>
+
+                        <TextBlock Text="PORT RANGE" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="TxtPorts" Style="{StaticResource DarkTextBox}"
+                                 Text=""
+                                 Margin="0,0,0,14"
+                                 ToolTip="Optional port range: e.g. 1-1000 or 80,443,8080"/>
+
+                        <Separator Margin="0,4,0,14"/>
+
+                        <CheckBox x:Name="ChkSudo" Content="Run with sudo" Foreground="#6B8099"
+                                  IsChecked="False" Margin="0,0,0,8"/>
+                        <CheckBox x:Name="ChkOpenOnly" Content="Show open ports only (--open)"
+                                  Foreground="#6B8099" IsChecked="True" Margin="0,0,0,8"/>
+                        <CheckBox x:Name="ChkSaveOutput" Content="Save output to file"
+                                  Foreground="#6B8099" IsChecked="False" Margin="0,0,0,16"/>
+
+                        <Button Content="▶  RUN SCAN" Style="{StaticResource BtnGreen}"
+                                Click="BtnRun_Click" Margin="0,0,0,8"/>
+                        <Button Content="■  STOP" Style="{StaticResource BtnRed}"
+                                Click="BtnStop_Click" Margin="0,0,0,8"/>
+                        <Button Content="Clear Output" Style="{StaticResource BtnBlue}"
+                                Click="BtnClear_Click" Padding="10,6"/>
+
+                        <Separator Margin="0,14,0,14"/>
+
+                        <TextBlock Text="QUICK PRESETS" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Button Content="All Ports + Services" Style="{StaticResource BtnBlue}"
+                                Tag="allports" Click="BtnPreset_Click" Margin="0,0,0,6" Padding="10,6"/>
+                        <Button Content="Web Ports (80,443,8080,8443)" Style="{StaticResource BtnBlue}"
+                                Tag="web" Click="BtnPreset_Click" Margin="0,0,0,6" Padding="10,6"/>
+                        <Button Content="Top 1000 + Vuln Scripts" Style="{StaticResource BtnBlue}"
+                                Tag="vulntop" Click="BtnPreset_Click" Margin="0,0,0,6" Padding="10,6"/>
+                        <Button Content="SMB/AD (139,445,389,636)" Style="{StaticResource BtnBlue}"
+                                Tag="smb" Click="BtnPreset_Click" Margin="0,0,0,6" Padding="10,6"/>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Right panel: output -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Background="#060C18" Padding="14,8" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="TxtScanStatus" Text="Ready" Foreground="#6B8099"
+                                       FontFamily="Consolas" FontSize="12" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Button Content="Save Output" HorizontalAlignment="Right"
+                                Style="{StaticResource BtnYellow}" Padding="10,4"
+                                Click="BtnSaveOutput_Click"/>
+                    </Grid>
+                </Border>
+
+                <TextBox x:Name="TxtOutput" Grid.Row="1" Style="{StaticResource OutputBox}"
+                         Text="[Nmap] Ready. Configure options and press RUN SCAN.&#x0a;"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

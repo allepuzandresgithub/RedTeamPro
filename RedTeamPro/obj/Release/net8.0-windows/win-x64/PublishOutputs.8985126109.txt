@@ -1,0 +1,6 @@
+C:\Users\allep\Desktop\RedTeamPro_build\RedTeamPro.exe
+C:\Users\allep\Desktop\RedTeamPro_build\RedTeamPro.dll
+C:\Users\allep\Desktop\RedTeamPro_build\RedTeamPro.deps.json
+C:\Users\allep\Desktop\RedTeamPro_build\RedTeamPro.runtimeconfig.json
+C:\Users\allep\Desktop\RedTeamPro_build\RedTeamPro.pdb
+C:\Users\allep\Desktop\RedTeamPro_build\Newtonsoft.Json.dll

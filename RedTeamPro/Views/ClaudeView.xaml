@@ -1,0 +1,104 @@
+<UserControl x:Class="RedTeamPro.Views.ClaudeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#080E16">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1" Padding="20,12">
+            <Grid>
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="Assets/Networking Manager.ico" Width="20" Height="20" Margin="0,0,10,0"/>
+                    <TextBlock Text="CLAUDE AI" Foreground="#D4A574" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Text=" — Pentesting Assistant" Foreground="#2A4060" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock x:Name="TxtKbCount" Text="KB: 0 machines" Foreground="#3A5060"
+                           FontFamily="Cascadia Code, Consolas" FontSize="11"
+                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,1,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14">
+
+                        <TextBlock Text="API CONFIG" Foreground="#3A5577" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBlock Text="API Key:" Foreground="#6B8099" FontSize="11" Margin="0,0,0,4"/>
+                        <PasswordBox x:Name="TxtApiKey"
+                                     Background="#030810" Foreground="#8BCFFF"
+                                     BorderBrush="#1A2A3A" BorderThickness="1"
+                                     Padding="6,4" FontFamily="Cascadia Code, Consolas"
+                                     ToolTip="Anthropic API Key (sk-ant-...)"
+                                     Margin="0,0,0,8"/>
+
+                        <TextBlock Text="Model:" Foreground="#6B8099" FontSize="11" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CmbModel" Background="#030810" Foreground="#8BCFFF"
+                                  FontFamily="Cascadia Code, Consolas" FontSize="12"
+                                  Margin="0,0,0,8" SelectedIndex="0">
+                            <ComboBoxItem Content="claude-sonnet-4-6" Tag="claude-sonnet-4-6"/>
+                            <ComboBoxItem Content="claude-opus-4-8" Tag="claude-opus-4-8"/>
+                            <ComboBoxItem Content="claude-haiku-4-5-20251001" Tag="claude-haiku-4-5-20251001"/>
+                            <ComboBoxItem Content="claude-fable-5" Tag="claude-fable-5"/>
+                        </ComboBox>
+
+                        <CheckBox x:Name="ChkIncludeKb" Content="Incluir KB como contexto"
+                                  Foreground="#7A90AA" IsChecked="True" Margin="0,0,0,12"/>
+
+                        <Separator Margin="0,4"/>
+
+                        <GroupBox Header="QUICK ACTIONS">
+                            <StackPanel>
+                                <Button Content="⚡ Analizar scan/output" Style="{StaticResource BtnGreen}"
+                                        Click="BtnAnalyzeScan_Click" Padding="10,7" Margin="0,0,0,6"/>
+                                <Button Content="⚡ Sugerir próximos pasos" Style="{StaticResource BtnYellow}"
+                                        Click="BtnNextSteps_Click" Padding="10,7" Margin="0,0,0,6"/>
+                                <Button Content="⚡ Buscar similitudes (KB)" Style="{StaticResource BtnBlue}"
+                                        Click="BtnKbSimilarities_Click" Padding="10,7" Margin="0,0,0,6"/>
+                                <Button Content="⚡ Generar reporte" Style="{StaticResource BtnBlue}"
+                                        Click="BtnGenReport_Click" Padding="10,7"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="CHAT">
+                            <StackPanel>
+                                <TextBox x:Name="TxtMessage" Style="{StaticResource DarkTextBox}"
+                                         TextWrapping="Wrap" AcceptsReturn="True" Height="100"
+                                         ToolTip="Escribe tu mensaje para Claude"
+                                         Margin="0,0,0,8"/>
+                                <Button Content="▶  Enviar" Style="{StaticResource BtnGreen}"
+                                        Click="BtnSend_Click" Padding="10,7"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <Separator Margin="0,8"/>
+                        <Button Content="■  STOP" Style="{StaticResource BtnRed}" Click="BtnStop_Click" Margin="0,0,0,6"/>
+                        <Button Content="Clear" Style="{StaticResource BtnBlue}" Padding="10,6" Click="BtnClear_Click"/>
+                        <Button Content="Save chat" Style="{StaticResource BtnYellow}" Padding="10,6" Margin="0,6,0,0" Click="BtnSave_Click"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Background="#060C18" Padding="14,8" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1">
+                    <TextBlock x:Name="TxtStatus" Text="Introduce tu API Key y envía un mensaje" Foreground="#6B8099"
+                               FontFamily="Cascadia Code, Consolas" FontSize="12" VerticalAlignment="Center"/>
+                </Border>
+                <TextBox x:Name="TxtOutput" Grid.Row="1" Style="{StaticResource OutputBox}"
+                         Text="[Claude AI] Asistente de pentesting con la API de Anthropic.&#x0a;&#x0a;Introduce tu API Key (sk-ant-...) y selecciona el modelo.&#x0a;Puedes incluir la Knowledge Base como contexto para que&#x0a;Claude tenga información de máquinas anteriores.&#x0a;"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

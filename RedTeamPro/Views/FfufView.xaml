@@ -1,0 +1,175 @@
+<UserControl x:Class="RedTeamPro.Views.FfufView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#07090E">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1" Padding="20,12">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#0E1622" Offset="0"/>
+                    <GradientStop Color="#080E18" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <StackPanel Orientation="Horizontal">
+                <Image Source="Assets/Networking Manager.ico" Width="20" Height="20" Margin="0,0,10,0"/>
+                <StackPanel>
+                    <TextBlock Text="FFUF — FAST WEB FUZZER" Foreground="#00FF88" FontSize="14" FontWeight="Bold"/>
+                    <TextBlock Text="directory · parameter · vhost · LFI fuzzing" Foreground="#3A5577" FontSize="10"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="310"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left panel -->
+            <Border Grid.Column="0" BorderBrush="#1A2A3A" BorderThickness="0,0,1,0">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#0C1117" Offset="0"/>
+                        <GradientStop Color="#090D14" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16">
+
+                        <!-- ── SecLists missing banner (shown only when not installed) ── -->
+                        <Border x:Name="SeclistsBanner" Visibility="Collapsed"
+                                Background="#1A0E00" BorderBrush="#804000" BorderThickness="1"
+                                CornerRadius="6" Padding="10,8" Margin="0,0,0,12">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <TextBlock Text="⚠" Foreground="#FF8800" FontSize="14" Margin="0,0,6,0"/>
+                                    <TextBlock Text="SecLists no encontrado" Foreground="#FF8800"
+                                               FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="Se necesita SecLists para las wordlists por defecto."
+                                           Foreground="#AA7744" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                <Button x:Name="BtnInstallSeclists" Content="Instalar SecLists"
+                                        Style="{StaticResource BtnYellow}" Padding="10,6"
+                                        Click="BtnInstallSeclists_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Info -->
+                        <Border Background="#0A1E10" BorderBrush="#1A4A20" BorderThickness="1"
+                                CornerRadius="4" Padding="8,6" Margin="0,0,0,14">
+                            <TextBlock Foreground="#55CC77" FontSize="11" TextWrapping="Wrap">
+                                Usa <Run Foreground="#00FF88" FontWeight="Bold">FUZZ</Run> en la URL como placeholder.
+                            </TextBlock>
+                        </Border>
+
+                        <!-- FUZZ URL -->
+                        <TextBlock Text="FUZZ URL" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="TxtFfufUrl" Style="{StaticResource DarkTextBox}"
+                                 ToolTip="Ej: http://target/FUZZ  o  http://target/FUZZ.php"
+                                 Margin="0,0,0,6"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <Button Content="/FUZZ" Style="{StaticResource BtnBlue}"
+                                    Padding="8,4" FontSize="11" Margin="0,0,6,0" Click="BtnQuickDir_Click"
+                                    ToolTip="Añadir /FUZZ al final de la URL base"/>
+                            <Button Content="?FUZZ" Style="{StaticResource BtnBlue}"
+                                    Padding="8,4" FontSize="11" Margin="0,0,6,0" Click="BtnQuickParam_Click"
+                                    ToolTip="Fuzzing de parámetro GET"/>
+                            <Button Content="vhost" Style="{StaticResource BtnBlue}"
+                                    Padding="8,4" FontSize="11" Click="BtnQuickVhost_Click"
+                                    ToolTip="Virtual host fuzzing via Host header"/>
+                        </StackPanel>
+
+                        <!-- Base URL -->
+                        <TextBlock Text="URL BASE (para botones rapidos)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="TxtBaseUrl" Style="{StaticResource DarkTextBox}"
+                                 Text="http://" Margin="0,0,0,14"/>
+
+                        <!-- Wordlist -->
+                        <TextBlock Text="WORDLIST" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <ComboBox x:Name="CmbWordlistPreset" Margin="0,0,0,6"
+                                  SelectionChanged="CmbWordlistPreset_SelectionChanged">
+                            <ComboBoxItem Content="common.txt  (rapido)" Tag="/usr/share/seclists/Discovery/Web-Content/common.txt" IsSelected="True"/>
+                            <ComboBoxItem Content="directory-list-2.3-small.txt" Tag="/usr/share/seclists/Discovery/Web-Content/directory-list-2.3-small.txt"/>
+                            <ComboBoxItem Content="directory-list-2.3-medium.txt" Tag="/usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt"/>
+                            <ComboBoxItem Content="big.txt" Tag="/usr/share/seclists/Discovery/Web-Content/big.txt"/>
+                            <ComboBoxItem Content="raft-large-directories.txt" Tag="/usr/share/seclists/Discovery/Web-Content/raft-large-directories.txt"/>
+                            <ComboBoxItem Content="-- Personalizada --" Tag="custom"/>
+                        </ComboBox>
+                        <TextBox x:Name="TxtWordlist" Style="{StaticResource DarkTextBox}" Margin="0,0,0,6"/>
+                        <Button Content="Browse..." Style="{StaticResource BtnBlue}"
+                                Padding="8,5" Margin="0,0,0,14" Click="BtnBrowse_Click"/>
+
+                        <!-- Extensions -->
+                        <TextBlock Text="EXTENSIONES (ej: php,html,txt)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="TxtExt" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                        <!-- Threads + timeout -->
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="THREADS" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                                <TextBox x:Name="TxtThreads" Style="{StaticResource DarkTextBox}" Text="40"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="TIMEOUT (seg)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                                <TextBox x:Name="TxtTimeout" Style="{StaticResource DarkTextBox}" Text="10"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Filters -->
+                        <TextBlock Text="MATCH CODES (mc)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="TxtMc" Style="{StaticResource DarkTextBox}"
+                                 Text="200,204,301,302,307,401,403" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="FILTER SIZE fs (ej: 0 o 1234,4321)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="TxtFs" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="FILTER WORDS fw (nro palabras a excluir)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="TxtFw" Style="{StaticResource DarkTextBox}" Margin="0,0,0,14"/>
+
+                        <CheckBox x:Name="ChkFollow" Content="Follow redirects (-r)" Foreground="#6B8099"
+                                  IsChecked="False" Margin="0,0,0,6"/>
+                        <CheckBox x:Name="ChkRecursive" Content="Recursivo (-recursion, depth 2)" Foreground="#6B8099"
+                                  IsChecked="False" Margin="0,0,0,14"/>
+
+                        <Button Content="&#x25BA;  RUN FFUF" Style="{StaticResource BtnGreen}"
+                                Click="BtnRun_Click" Margin="0,0,0,6"/>
+                        <Separator Margin="0,10,0,10"/>
+                        <Button Content="&#x25A0;  STOP" Style="{StaticResource BtnRed}" Click="BtnStop_Click" Margin="0,0,0,6"/>
+                        <Button Content="Clear" Style="{StaticResource BtnBlue}" Padding="10,6" Click="BtnClear_Click"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Right: output -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Background="#060C14" Padding="14,8" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtStatus" Text="Checking SecLists..." Foreground="#6B8099" FontFamily="Consolas" FontSize="12"/>
+                            <TextBlock x:Name="TxtHitCount" Text="" Foreground="#00FF88" FontFamily="Consolas" FontSize="12" Margin="14,0,0,0" FontWeight="Bold"/>
+                        </StackPanel>
+                        <Button Content="Save" HorizontalAlignment="Right" Style="{StaticResource BtnYellow}"
+                                Padding="10,4" Click="BtnSave_Click"/>
+                    </Grid>
+                </Border>
+                <TextBox x:Name="TxtOutput" Grid.Row="1" Style="{StaticResource OutputBox}"
+                         Text="[ffuf] Configura la URL con FUZZ y pulsa Run.&#x0a;"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

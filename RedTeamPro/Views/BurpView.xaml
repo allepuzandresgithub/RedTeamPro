@@ -1,0 +1,128 @@
+<UserControl x:Class="RedTeamPro.Views.BurpView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#080E16">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1" Padding="20,12">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="🔥" FontSize="18" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock Text="BURP SUITE INTEGRATION" Foreground="#FF8800" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock Text=" — Proxy + Intercept + Active Scan" Foreground="#2A4060" FontSize="12" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left panel -->
+            <Border Grid.Column="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,1,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14">
+
+                        <!-- Launch -->
+                        <GroupBox Header="LANZAR BURP SUITE">
+                            <StackPanel>
+                                <TextBlock Text="Path de Burp Suite (.jar o .exe):" Foreground="#6B8099" FontSize="11" Margin="0,0,0,4"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtBurpPath" Style="{StaticResource DarkTextBox}"
+                                             Grid.Column="0" Margin="0,0,6,0"
+                                             ToolTip="ej: C:\BurpSuite\burpsuite_community.jar"/>
+                                    <Button Grid.Column="1" Content="..." Style="{StaticResource BtnBlue}"
+                                            Width="30" Click="BtnBrowseBurp_Click"/>
+                                </Grid>
+                                <Button Content="🚀 Launch Burp Suite" Style="{StaticResource BtnRed}"
+                                        Click="BtnLaunchBurp_Click" Padding="10,8" Margin="0,8,0,0"/>
+                                <Button Content="Launch Community (auto-detect)" Style="{StaticResource BtnYellow}"
+                                        Click="BtnLaunchBurpAuto_Click" Padding="10,7" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <!-- Proxy settings -->
+                        <GroupBox Header="PROXY SETTINGS">
+                            <StackPanel>
+                                <TextBlock Text="Burp Listener:" Foreground="#6B8099" FontSize="11" Margin="0,0,0,4"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="60"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtProxyHost" Style="{StaticResource DarkTextBox}"
+                                             Text="127.0.0.1" Grid.Column="0" Margin="0,0,6,0"/>
+                                    <TextBox x:Name="TxtProxyPort" Style="{StaticResource DarkTextBox}"
+                                             Text="8080" Grid.Column="1"/>
+                                </Grid>
+                                <Button Content="Test proxy connection" Style="{StaticResource BtnBlue}"
+                                        Click="BtnTestProxy_Click" Padding="10,6" Margin="0,8,0,0"/>
+                                <Button Content="Set system proxy (IE/WinHTTP)" Style="{StaticResource BtnYellow}"
+                                        Click="BtnSetSystemProxy_Click" Padding="10,6" Margin="0,6,0,0"/>
+                                <Button Content="Clear system proxy" Style="{StaticResource BtnBlue}"
+                                        Click="BtnClearProxy_Click" Padding="10,6" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <!-- WSL proxy tools -->
+                        <GroupBox Header="WSL PROXY TOOLS">
+                            <StackPanel>
+                                <TextBlock Text="Ejecutar herramientas WSL via Burp proxy:"
+                                           Foreground="#6B8099" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                <TextBox x:Name="TxtProxyCurl" Style="{StaticResource DarkTextBox}"
+                                         Margin="0,0,0,6"
+                                         ToolTip="URL a probar via proxy"/>
+                                <Button Content="curl via Burp proxy" Style="{StaticResource BtnGreen}"
+                                        Click="BtnCurlProxy_Click" Padding="10,6" Margin="0,0,0,6"/>
+                                <Button Content="nikto via Burp proxy" Style="{StaticResource BtnGreen}"
+                                        Click="BtnNiktoProxy_Click" Padding="10,6" Margin="0,0,0,6"/>
+                                <Button Content="whatweb via Burp proxy" Style="{StaticResource BtnBlue}"
+                                        Click="BtnWhatwebProxy_Click" Padding="10,6" Margin="0,0,0,6"/>
+                                <Button Content="sqlmap via Burp proxy" Style="{StaticResource BtnRed}"
+                                        Click="BtnSqlmapProxy_Click" Padding="10,6"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <!-- Export -->
+                        <GroupBox Header="EXPORTAR A BURP">
+                            <StackPanel>
+                                <Button Content="Generar scope JSON" Style="{StaticResource BtnGreen}"
+                                        Click="BtnExportScope_Click" Padding="10,6" Margin="0,0,0,6"/>
+                                <Button Content="Mostrar comandos proxy" Style="{StaticResource BtnBlue}"
+                                        Click="BtnShowProxyCmds_Click" Padding="10,6"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <Separator Margin="0,8"/>
+                        <Button Content="Clear" Style="{StaticResource BtnBlue}" Padding="10,6" Click="BtnClear_Click"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Right: output -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Background="#060C18" Padding="14,8" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1">
+                    <TextBlock x:Name="TxtStatus" Text="Configura el path de Burp Suite y lanza"
+                               Foreground="#6B8099" FontFamily="Cascadia Code, Consolas" FontSize="12"/>
+                </Border>
+
+                <TextBox x:Name="TxtOutput" Grid.Row="1" Style="{StaticResource OutputBox}"
+                         Text="[Burp Suite Integration]&#x0a;&#x0a;Pasos:&#x0a;  1. Configura el path de Burp Suite&#x0a;  2. Lanza Burp Suite&#x0a;  3. Activa el listener en 127.0.0.1:8080&#x0a;  4. Usa las herramientas WSL via proxy para interceptar tráfico&#x0a;&#x0a;Burp Proxy por defecto: http://127.0.0.1:8080&#x0a;"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

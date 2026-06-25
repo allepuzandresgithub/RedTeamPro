@@ -1,0 +1,80 @@
+<UserControl x:Class="RedTeamPro.Views.CherryTreeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#080E16">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1" Padding="20,12">
+            <StackPanel Orientation="Horizontal">
+                <Image Source="Assets/Router Symbol.ico" Width="20" Height="20" Margin="0,0,10,0"/>
+                <TextBlock Text="CHERRYTREE" Foreground="#FF3355" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock Text=" — Import Machine Reports" Foreground="#2A4060" FontSize="12" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,1,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="14">
+
+                        <TextBlock Text="CHERRYTREE FILE" Foreground="#3A5577" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <Button Content="Open .ctb file..." Style="{StaticResource BtnGreen}"
+                                Click="BtnOpen_Click" Padding="10,6" Margin="0,0,0,6"/>
+                        <TextBlock x:Name="TxtCurrentFile" Text="no file loaded" Foreground="#3A5060"
+                                   FontFamily="Cascadia Code, Consolas" FontSize="11" Margin="0,0,0,10"
+                                   TextWrapping="Wrap"/>
+
+                        <TextBlock Text="NODOS" Foreground="#3A5577" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
+                        <TreeView x:Name="TreeNodes" Background="#060C18" Foreground="#8BCFFF"
+                                  BorderBrush="#1A2A3A" BorderThickness="1"
+                                  FontFamily="Cascadia Code, Consolas" FontSize="12"
+                                  Height="200" Margin="0,0,0,10"
+                                  SelectedItemChanged="TreeNodes_SelectedItemChanged"/>
+
+                        <Separator Margin="0,4"/>
+
+                        <TextBlock Text="IMPORTAR A KB" Foreground="#3A5577" FontSize="10" FontWeight="Bold" Margin="0,6,0,6"/>
+                        <TextBlock Text="Nombre de máquina:" Foreground="#6B8099" FontSize="11" Margin="0,0,0,4"/>
+                        <TextBox x:Name="TxtMachineName" Style="{StaticResource DarkTextBox}" Margin="0,0,0,8"/>
+                        <Button Content="Import to Knowledge Base" Style="{StaticResource BtnYellow}"
+                                Click="BtnImport_Click" Padding="10,6" Margin="0,0,0,10"/>
+
+                        <Separator Margin="0,4"/>
+
+                        <TextBlock Text="KNOWLEDGE BASE" Foreground="#3A5577" FontSize="10" FontWeight="Bold" Margin="0,6,0,6"/>
+                        <ListBox x:Name="LstKb" Background="#060C18" Foreground="#8BCFFF"
+                                 BorderBrush="#1A2A3A" BorderThickness="1"
+                                 FontFamily="Cascadia Code, Consolas" FontSize="11"
+                                 Height="150" Margin="0,0,0,8"
+                                 SelectionChanged="LstKb_SelectionChanged"/>
+                        <Button Content="Delete selected" Style="{StaticResource BtnRed}"
+                                Click="BtnDeleteKb_Click" Padding="10,6"/>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Background="#060C18" Padding="14,8" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1">
+                    <TextBlock x:Name="TxtStatus" Text="Abre un fichero .ctb para explorar" Foreground="#6B8099"
+                               FontFamily="Cascadia Code, Consolas" FontSize="12" VerticalAlignment="Center"/>
+                </Border>
+                <TextBox x:Name="TxtOutput" Grid.Row="1" Style="{StaticResource OutputBox}"
+                         Text="[CherryTree] Abre un fichero .ctb para explorar los nodos del reporte.&#x0a;&#x0a;Importa reportes de máquinas completadas a la Knowledge Base&#x0a;para que la IA Local y Claude puedan buscar similitudes.&#x0a;"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

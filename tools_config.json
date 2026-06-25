@@ -1,0 +1,21 @@
+{
+  "Target": "10.129.245.50",
+  "ScanType": 0,
+  "NmapPath": "nmap.exe",
+  "OVPNFile": "",
+  "SshUserPi": "pi",
+  "SshUserKali": "kali",
+  "WslDistro": "D\u0000e\u0000b\u0000i\u0000a\u0000n\u0000",
+  "Opacity": 0.95,
+  "VncIpPort": "",
+  "VncViewerPath": "vncviewer.exe",
+  "WordlistPath": "/usr/share/wordlists/rockyou.txt",
+  "CustomSshIp": "",
+  "CustomSshUser": "root",
+  "CustomSshPort": "22",
+  "WebExtensions": "php,html,txt,js,bak",
+  "GobusterWordlist": "/usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt",
+  "RecentTargets": [
+    "10.129.245.50"
+  ]
+}
