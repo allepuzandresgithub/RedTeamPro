@@ -6,7 +6,7 @@
 
 **RedTeamPro** es una plataforma integral de ciberseguridad ofensiva diseñada para profesionales de red team, pentesters y entusiastas de la seguridad. Unifica en una sola interfaz las herramientas más potentes del ecosistema de pentesting, aprovechando la integración nativa con WSL (Windows Subsystem for Linux) para garantizar compatibilidad y rendimiento en entornos Windows.
 
-**Instalador:** [Descargar](https://drive.google.com/file/d/1-seykrZcmWm1BIFf3Y4MWet7nL_LTm2C/view?usp=drive_link)---
+**Instalador: [Descargar](https://drive.google.com/file/d/1-seykrZcmWm1BIFf3Y4MWet7nL_LTm2C/view?usp=drive_link)
 
 ## Características Principales
 
