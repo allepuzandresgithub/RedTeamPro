@@ -80,7 +80,7 @@ nmap AD, enum4linux-ng, **NetExec (nxc)**, **impacket** (GetNPUsers, GetUserSPNs
 ## Instalación
 
 ### Opción A — Instalador (recomendado)
-Descarga y ejecuta el instalador: **[Descargar](https://drive.google.com/file/d/1-seykrZcmWm1BIFf3Y4MWet7nL_LTm2C/view?usp=drive_link)**
+Descarga y ejecuta el instalador: **[Descargar](https://drive.google.com/file/d/1BnkXQ8W0AoDU9LeUWHLbJiKVzw7SojfS/view?usp=drive_link)**
 
 ### Opción B — Compilar desde el código
 ```bash
