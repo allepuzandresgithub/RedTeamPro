@@ -329,5 +329,16 @@ namespace RedTeamPro.Views
 
         private static string ShellEscape(string path) =>
             "'" + path.Replace("'", "'\\''") + "'";
+
+        // ── IA → Terminal: pre-load a command (user presses Enter to run) ──
+        public void SendCommand(string cmd)
+        {
+            Dispatcher.BeginInvoke(() =>
+            {
+                TxtInput.Text = cmd;
+                TxtInput.Focus();
+                TxtInput.CaretIndex = cmd.Length;
+            });
+        }
     }
 }

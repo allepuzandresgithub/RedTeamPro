@@ -26,6 +26,8 @@ namespace RedTeamPro
             Config = AppConfig.Load();
             Wsl.SetDistro(Config.WslDistro);
             Tools = new ToolsService(Wsl);
+            ThemeManager.ApplyVisualTheme(Config.VisualTheme);
+            ThemeManager.Apply(Config.IconTheme);
             InitTrayIcon();
         }
 

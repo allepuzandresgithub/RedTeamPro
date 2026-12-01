@@ -1,17 +1,17 @@
 <UserControl x:Class="RedTeamPro.Views.NotesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#080E16">
+             Background="{DynamicResource ViewBg}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1" Padding="20,10">
+        <Border Grid.Row="0" Background="{DynamicResource PanelBg}" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1" Padding="20,10">
             <Grid>
                 <StackPanel Orientation="Horizontal">
-                    <Image Source="Assets/Router Symbol.ico" Width="20" Height="20" Margin="0,0,10,0"/>
+                    <Image Source="{DynamicResource ico_Router_Symbol}"  Width="20" Height="20" Margin="0,0,10,0"/>
                     <TextBlock Text="NOTES" Foreground="#D4E1F0" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
                     <TextBlock Text=" — Pentest Workspace" Foreground="#2A4060" FontSize="12" VerticalAlignment="Center"/>
                 </StackPanel>
@@ -30,7 +30,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Sidebar: templates -->
-            <Border Grid.Column="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,1,0" Padding="12">
+            <Border Grid.Column="0" Background="{DynamicResource PanelBg}" BorderBrush="#1A2A3A" BorderThickness="0,0,1,0" Padding="12">
                 <StackPanel>
                     <TextBlock Text="TEMPLATES" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
 

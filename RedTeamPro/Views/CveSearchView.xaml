@@ -1,7 +1,7 @@
 <UserControl x:Class="RedTeamPro.Views.CveSearchView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#080E16">
+             Background="{DynamicResource ViewBg}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -9,7 +9,7 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Border Grid.Row="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1" Padding="20,12">
+        <Border Grid.Row="0" Background="{DynamicResource PanelBg}" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1" Padding="20,12">
             <Grid>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="CVE" Foreground="#FF8800" FontSize="18" FontWeight="Bold"
@@ -31,7 +31,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Left panel -->
-            <Border Grid.Column="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,1,0">
+            <Border Grid.Column="0" Background="{DynamicResource PanelBg}" BorderBrush="#1A2A3A" BorderThickness="0,0,1,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="14">
 
@@ -119,7 +119,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Info bar -->
-                <Border Grid.Row="0" Background="#060C18" Padding="14,8" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1">
+                <Border Grid.Row="0" Background="{DynamicResource PanelBg2}" Padding="14,8" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1">
                     <Grid>
                         <TextBlock x:Name="TxtCveTitle" Text="Busca un CVE o término de software"
                                    Foreground="#D4E1F0" FontSize="13" VerticalAlignment="Center"/>
@@ -135,7 +135,7 @@
                          Text="[CVE Search] Listo.&#x0a;&#x0a;Uso:&#x0a;  • Escribe un ID de CVE (ej: CVE-2021-44228) y pulsa Buscar CVE&#x0a;  • O escribe nombre de software (ej: Apache 2.4.49) y busca exploits&#x0a;  • El botón NVD consulta la API pública de nvd.nist.gov&#x0a;"/>
 
                 <!-- NVD result card -->
-                <Border Grid.Row="2" x:Name="NvdCard" Background="#0A1220" BorderBrush="#1A2A3A"
+                <Border Grid.Row="2" x:Name="NvdCard" Background="{DynamicResource PanelBg}" BorderBrush="#1A2A3A"
                         BorderThickness="0,1,0,0" Padding="14,10" Visibility="Collapsed">
                     <Grid>
                         <Grid.ColumnDefinitions>

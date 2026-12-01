@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
@@ -104,5 +105,42 @@ namespace RedTeamPro.Views
             Dispatcher.BeginInvoke(() => { TxtOutput.Text += l + "\n"; TxtOutput.ScrollToEnd(); });
 
         private void AppendOut(string l) { TxtOutput.Text += l; TxtOutput.ScrollToEnd(); }
+
+        // ── IA → Curl: parse and pre-fill fields ─────────────────────────
+        public void LoadFromCommand(string cmd)
+        {
+            // Extract URL (first http/https non-flag token)
+            var urlMatch = Regex.Match(cmd, @"(https?://\S+)");
+            if (urlMatch.Success) TxtUrl.Text = urlMatch.Groups[1].Value;
+
+            // Method: -X POST or --request POST
+            var methodMatch = Regex.Match(cmd, @"(?:-X|--request)\s+(\w+)");
+            if (methodMatch.Success)
+            {
+                var m = methodMatch.Groups[1].Value.ToUpper();
+                for (int i = 0; i < CmbMethod.Items.Count; i++)
+                    if ((CmbMethod.Items[i] as ComboBoxItem)?.Content?.ToString() == m)
+                    { CmbMethod.SelectedIndex = i; break; }
+            }
+            else if (cmd.Contains(" -d ") || cmd.Contains(" --data "))
+            {
+                for (int i = 0; i < CmbMethod.Items.Count; i++)
+                    if ((CmbMethod.Items[i] as ComboBoxItem)?.Content?.ToString() == "POST")
+                    { CmbMethod.SelectedIndex = i; break; }
+            }
+
+            // Data: -d / --data
+            var dataMatch = Regex.Match(cmd, @"(?:-d|--data)\s+[""']?([^""'\s]+)[""']?");
+            if (dataMatch.Success) TxtPostData.Text = dataMatch.Groups[1].Value;
+
+            // Headers: -H "Key: Value"
+            var headers = Regex.Matches(cmd, @"-H\s+[""']([^""']+)[""']");
+            if (headers.Count > 0)
+                TxtHeaders.Text = string.Join("\n", headers.Cast<Match>().Select(m2 => m2.Groups[1].Value));
+
+            if (cmd.Contains("-L") || cmd.Contains("--location")) ChkFollow.IsChecked = true;
+            if (cmd.Contains("-k") || cmd.Contains("--insecure"))  ChkInsecure.IsChecked = true;
+            if (cmd.Contains("-v") || cmd.Contains("--verbose"))   ChkVerbose.IsChecked = true;
+        }
     }
 }

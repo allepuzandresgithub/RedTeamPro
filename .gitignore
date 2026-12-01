@@ -1,0 +1,13 @@
+﻿# Build output
+[Bb]in/
+[Oo]bj/
+publish/
+publish_*/
+installer_output/
+RedTeamPro_portable/
+portable/
+# Binaries / artifacts (keep the repo source-only)
+*.exe
+*.pdb
+*.user
+_backup_*.ico

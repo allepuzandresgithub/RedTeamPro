@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
@@ -149,5 +150,21 @@ namespace RedTeamPro.Views
             Dispatcher.BeginInvoke(() => { TxtOutput.Text += l + "\n"; TxtOutput.ScrollToEnd(); });
 
         private void AppendOut(string l) { TxtOutput.Text += l; TxtOutput.ScrollToEnd(); }
+
+        // ── IA → Gobuster: parse and pre-fill fields ──────────────────────
+        public void LoadFromCommand(string cmd)
+        {
+            var urlMatch = Regex.Match(cmd, @"-u\s+(\S+)");
+            if (urlMatch.Success) TxtUrl.Text = urlMatch.Groups[1].Value;
+
+            var wlMatch = Regex.Match(cmd, @"-w\s+(\S+)");
+            if (wlMatch.Success) TxtGobWordlist.Text = wlMatch.Groups[1].Value;
+
+            var extMatch = Regex.Match(cmd, @"-x\s+(\S+)");
+            if (extMatch.Success) TxtGobExt.Text = extMatch.Groups[1].Value;
+
+            var tMatch = Regex.Match(cmd, @"-t\s+(\d+)");
+            if (tMatch.Success) TxtGobThreads.Text = tMatch.Groups[1].Value;
+        }
     }
 }

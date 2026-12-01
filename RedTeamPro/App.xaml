@@ -4,40 +4,121 @@
              StartupUri="MainWindow.xaml">
     <Application.Resources>
 
+        <!-- ═══════════════════════ THEME PALETTE (C_*) ═══════════════════════ -->
+        <!-- These Color resources are the single source of truth for the visual  -->
+        <!-- theme. ThemeManager.ApplyVisualTheme() overwrites them at runtime so  -->
+        <!-- every brush/gradient below repaints live (default ⇄ havoc).           -->
+        <Color x:Key="C_BgPrimary">#07090E</Color>
+        <Color x:Key="C_BgSecondary">#0C1117</Color>
+        <Color x:Key="C_BgCard">#111820</Color>
+        <Color x:Key="C_BgInput">#060A10</Color>
+        <!-- Per-view surfaces (default values match the original literals exactly
+             so the Default theme is unchanged; Havoc shifts them to graphite). -->
+        <Color x:Key="C_ViewBg">#080E16</Color>
+        <Color x:Key="C_PanelBg">#0A1220</Color>
+        <Color x:Key="C_PanelBg2">#060C18</Color>
+        <Color x:Key="C_InkBg">#030810</Color>
+        <Color x:Key="C_InkBg2">#060C14</Color>
+        <Color x:Key="C_Border">#1E3048</Color>
+        <Color x:Key="C_BorderHover">#2A4A64</Color>
+        <Color x:Key="C_TextPrimary">#E2EEFF</Color>
+        <Color x:Key="C_TextMuted">#7A90AA</Color>
+        <Color x:Key="C_TextTitle">#D4E1F0</Color>
+        <Color x:Key="C_TextFaint">#3A5577</Color>
+        <Color x:Key="C_TextFaint2">#3A5060</Color>
+        <Color x:Key="C_Accent">#00FF88</Color>
+        <Color x:Key="C_Accent2">#00CCFF</Color>
+        <Color x:Key="C_Red">#FF3355</Color>
+        <Color x:Key="C_Yellow">#FFB800</Color>
+        <Color x:Key="C_OutputBg">#030711</Color>
+        <Color x:Key="C_OutputText">#A8FFD8</Color>
+        <Color x:Key="C_HoverBg">#1E3A50</Color>
+        <Color x:Key="C_SelBg">#112A3A</Color>
+        <Color x:Key="C_NavHover">#111D2A</Color>
+        <Color x:Key="C_NavSelTop">#152234</Color>
+        <Color x:Key="C_NavSelBot">#0C1620</Color>
+        <Color x:Key="C_TitleTop">#0E1622</Color>
+        <Color x:Key="C_TitleBot">#080E18</Color>
+        <Color x:Key="C_SideTop">#0C1117</Color>
+        <Color x:Key="C_SideBot">#090D14</Color>
+        <Color x:Key="C_StatusTop">#060C14</Color>
+        <Color x:Key="C_StatusBot">#040910</Color>
+        <Color x:Key="C_ChipBg">#0D1A2A</Color>
+        <Color x:Key="C_ChipBorder">#1A2A3A</Color>
+        <Color x:Key="C_ChipHover">#162030</Color>
+        <Color x:Key="C_GrpHdrTop">#131D28</Color>
+        <Color x:Key="C_GrpHdrBot">#0C1520</Color>
+        <Color x:Key="C_GrpBodyTop">#0D1620</Color>
+        <Color x:Key="C_GrpBodyBot">#090E18</Color>
+        <!-- Primary (green→teal) button -->
+        <Color x:Key="C_BtnTop">#004D2E</Color>
+        <Color x:Key="C_BtnBot">#001E12</Color>
+        <Color x:Key="C_BtnHovTop">#007048</Color>
+        <Color x:Key="C_BtnHovBot">#003020</Color>
+        <Color x:Key="C_BtnPrsTop">#009060</Color>
+        <Color x:Key="C_BtnPrsBot">#004030</Color>
+        <Color x:Key="C_BtnBorder">#006644</Color>
+        <!-- Secondary (blue→teal-cyan) button -->
+        <Color x:Key="C_Btn2Top">#002644</Color>
+        <Color x:Key="C_Btn2Bot">#000F1E</Color>
+        <Color x:Key="C_Btn2HovTop">#003A60</Color>
+        <Color x:Key="C_Btn2HovBot">#001A30</Color>
+        <Color x:Key="C_Btn2PrsTop">#004E80</Color>
+        <Color x:Key="C_Btn2PrsBot">#002040</Color>
+        <Color x:Key="C_Btn2Border">#005A7A</Color>
+
         <!-- ═══════════════════════ BRUSHES ═══════════════════════ -->
-        <SolidColorBrush x:Key="BgPrimary"    Color="#07090E"/>
-        <SolidColorBrush x:Key="BgSecondary"  Color="#0C1117"/>
-        <SolidColorBrush x:Key="BgCard"       Color="#111820"/>
-        <SolidColorBrush x:Key="BgInput"      Color="#060A10"/>
-        <SolidColorBrush x:Key="AccentGreen"  Color="#00FF88"/>
-        <SolidColorBrush x:Key="AccentBlue"   Color="#00CCFF"/>
-        <SolidColorBrush x:Key="AccentRed"    Color="#FF3355"/>
-        <SolidColorBrush x:Key="AccentYellow" Color="#FFB800"/>
-        <SolidColorBrush x:Key="TextPrimary"  Color="#E2EEFF"/>
-        <SolidColorBrush x:Key="TextMuted"    Color="#7A90AA"/>
-        <SolidColorBrush x:Key="BorderColor"  Color="#1E3048"/>
+        <!-- Keep the original keys (used by every View via StaticResource). Each   -->
+        <!-- brush's Color is a DynamicResource → repaints when the palette swaps.  -->
+        <SolidColorBrush x:Key="BgPrimary"    Color="{DynamicResource C_BgPrimary}"/>
+        <SolidColorBrush x:Key="BgSecondary"  Color="{DynamicResource C_BgSecondary}"/>
+        <SolidColorBrush x:Key="BgCard"       Color="{DynamicResource C_BgCard}"/>
+        <SolidColorBrush x:Key="BgInput"      Color="{DynamicResource C_BgInput}"/>
+        <SolidColorBrush x:Key="AccentGreen"  Color="{DynamicResource C_Accent}"/>
+        <SolidColorBrush x:Key="AccentBlue"   Color="{DynamicResource C_Accent2}"/>
+        <SolidColorBrush x:Key="AccentRed"    Color="{DynamicResource C_Red}"/>
+        <SolidColorBrush x:Key="AccentYellow" Color="{DynamicResource C_Yellow}"/>
+        <SolidColorBrush x:Key="TextPrimary"  Color="{DynamicResource C_TextPrimary}"/>
+        <SolidColorBrush x:Key="TextMuted"    Color="{DynamicResource C_TextMuted}"/>
+        <SolidColorBrush x:Key="BorderColor"  Color="{DynamicResource C_Border}"/>
+
+        <!-- Chrome brushes (title bar / sidebar / status bar) -->
+        <SolidColorBrush x:Key="TextTitle"   Color="{DynamicResource C_TextTitle}"/>
+        <SolidColorBrush x:Key="TextFaint"   Color="{DynamicResource C_TextFaint}"/>
+        <SolidColorBrush x:Key="TextFaint2"  Color="{DynamicResource C_TextFaint2}"/>
+        <SolidColorBrush x:Key="NavHoverBrush" Color="{DynamicResource C_NavHover}"/>
+        <SolidColorBrush x:Key="ChipBg"      Color="{DynamicResource C_ChipBg}"/>
+        <SolidColorBrush x:Key="ChipBorder"  Color="{DynamicResource C_ChipBorder}"/>
+        <SolidColorBrush x:Key="ChipHover"   Color="{DynamicResource C_ChipHover}"/>
+
+        <!-- Per-view surface brushes (used by Views via DynamicResource) -->
+        <SolidColorBrush x:Key="ViewBg"   Color="{DynamicResource C_ViewBg}"/>
+        <SolidColorBrush x:Key="PanelBg"  Color="{DynamicResource C_PanelBg}"/>
+        <SolidColorBrush x:Key="PanelBg2" Color="{DynamicResource C_PanelBg2}"/>
+        <SolidColorBrush x:Key="InkBg"    Color="{DynamicResource C_InkBg}"/>
+        <SolidColorBrush x:Key="InkBg2"   Color="{DynamicResource C_InkBg2}"/>
 
         <!-- ═══════════════════════ SCROLLBAR ═══════════════════════ -->
         <Style TargetType="ScrollBar">
-            <Setter Property="Background" Value="#0C1117"/>
+            <Setter Property="Background" Value="{DynamicResource BgSecondary}"/>
             <Setter Property="Width" Value="5"/>
             <Setter Property="MinWidth" Value="5"/>
         </Style>
 
         <!-- ═══════════════════════ TEXTBLOCK ═══════════════════════ -->
         <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
         </Style>
 
         <!-- ═══════════════════════ DARK TEXTBOX ═══════════════════════ -->
         <Style x:Key="DarkTextBox" TargetType="TextBox">
-            <Setter Property="Background" Value="{StaticResource BgInput}"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="Background" Value="{DynamicResource BgInput}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="9,7"/>
-            <Setter Property="CaretBrush" Value="{StaticResource AccentGreen}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentGreen}"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -52,10 +133,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsFocused" Value="True">
-                                <Setter Property="BorderBrush" Value="#00FF88"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentGreen}"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="BorderBrush" Value="#2A4A64"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource BorderColorHover}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -63,11 +144,14 @@
             </Setter>
         </Style>
 
+        <!-- Hover border brush (used by inputs/combos) -->
+        <SolidColorBrush x:Key="BorderColorHover" Color="{DynamicResource C_BorderHover}"/>
+
         <!-- ═══════════════════════ OUTPUT BOX ═══════════════════════ -->
         <Style x:Key="OutputBox" TargetType="TextBox">
-            <Setter Property="Background" Value="#030711"/>
-            <Setter Property="Foreground" Value="#A8FFD8"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="Background" Value="{DynamicResource OutputBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OutputText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="14"/>
             <Setter Property="FontFamily" Value="Cascadia Code, Consolas, Courier New"/>
@@ -90,11 +174,13 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <SolidColorBrush x:Key="OutputBg"   Color="{DynamicResource C_OutputBg}"/>
+        <SolidColorBrush x:Key="OutputText" Color="{DynamicResource C_OutputText}"/>
 
-        <!-- ═══════════════════════ BUTTON GREEN ═══════════════════════ -->
+        <!-- ═══════════════════════ BUTTON GREEN (primary accent) ═══════════════════════ -->
         <Style x:Key="BtnGreen" TargetType="Button">
-            <Setter Property="Foreground" Value="#00FF88"/>
-            <Setter Property="BorderBrush" Value="#006644"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentGreen}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BtnBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="18,8"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
@@ -104,8 +190,8 @@
             <Setter Property="Background">
                 <Setter.Value>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                        <GradientStop Color="#004D2E" Offset="0"/>
-                        <GradientStop Color="#001E12" Offset="1"/>
+                        <GradientStop Color="{DynamicResource C_BtnTop}" Offset="0"/>
+                        <GradientStop Color="{DynamicResource C_BtnBot}" Offset="1"/>
                     </LinearGradientBrush>
                 </Setter.Value>
             </Setter>
@@ -124,19 +210,19 @@
                                 <Setter TargetName="bd" Property="Background">
                                     <Setter.Value>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#007048" Offset="0"/>
-                                            <GradientStop Color="#003020" Offset="1"/>
+                                            <GradientStop Color="{DynamicResource C_BtnHovTop}" Offset="0"/>
+                                            <GradientStop Color="{DynamicResource C_BtnHovBot}" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Setter.Value>
                                 </Setter>
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#00FF88"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentGreen}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="bd" Property="Background">
                                     <Setter.Value>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#009060" Offset="0"/>
-                                            <GradientStop Color="#004030" Offset="1"/>
+                                            <GradientStop Color="{DynamicResource C_BtnPrsTop}" Offset="0"/>
+                                            <GradientStop Color="{DynamicResource C_BtnPrsBot}" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Setter.Value>
                                 </Setter>
@@ -149,11 +235,12 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <SolidColorBrush x:Key="BtnBorder" Color="{DynamicResource C_BtnBorder}"/>
 
-        <!-- ═══════════════════════ BUTTON BLUE ═══════════════════════ -->
+        <!-- ═══════════════════════ BUTTON BLUE (secondary accent) ═══════════════════════ -->
         <Style x:Key="BtnBlue" TargetType="Button">
-            <Setter Property="Foreground" Value="#00CCFF"/>
-            <Setter Property="BorderBrush" Value="#005A7A"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBlue}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Btn2Border}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="18,8"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
@@ -163,8 +250,8 @@
             <Setter Property="Background">
                 <Setter.Value>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                        <GradientStop Color="#002644" Offset="0"/>
-                        <GradientStop Color="#000F1E" Offset="1"/>
+                        <GradientStop Color="{DynamicResource C_Btn2Top}" Offset="0"/>
+                        <GradientStop Color="{DynamicResource C_Btn2Bot}" Offset="1"/>
                     </LinearGradientBrush>
                 </Setter.Value>
             </Setter>
@@ -183,19 +270,19 @@
                                 <Setter TargetName="bd" Property="Background">
                                     <Setter.Value>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#003A60" Offset="0"/>
-                                            <GradientStop Color="#001A30" Offset="1"/>
+                                            <GradientStop Color="{DynamicResource C_Btn2HovTop}" Offset="0"/>
+                                            <GradientStop Color="{DynamicResource C_Btn2HovBot}" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Setter.Value>
                                 </Setter>
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#00CCFF"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBlue}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="bd" Property="Background">
                                     <Setter.Value>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#004E80" Offset="0"/>
-                                            <GradientStop Color="#002040" Offset="1"/>
+                                            <GradientStop Color="{DynamicResource C_Btn2PrsTop}" Offset="0"/>
+                                            <GradientStop Color="{DynamicResource C_Btn2PrsBot}" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Setter.Value>
                                 </Setter>
@@ -208,6 +295,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <SolidColorBrush x:Key="Btn2Border" Color="{DynamicResource C_Btn2Border}"/>
 
         <!-- ═══════════════════════ BUTTON RED ═══════════════════════ -->
         <Style x:Key="BtnRed" TargetType="Button">
@@ -309,9 +397,9 @@
 
         <!-- ═══════════════════════ COMBOBOX ═══════════════════════ -->
         <Style TargetType="ComboBox">
-            <Setter Property="Background" Value="#060A10"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="Background" Value="{DynamicResource BgInput}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="9,7"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
@@ -341,7 +429,7 @@
                                                 </Grid.ColumnDefinitions>
                                                 <Rectangle Grid.Column="0"/>
                                                 <Path Grid.Column="1" x:Name="Arrow"
-                                                      Fill="#7A90AA"
+                                                      Fill="{DynamicResource TextMuted}"
                                                       HorizontalAlignment="Center"
                                                       VerticalAlignment="Center"
                                                       Data="M0,0 L5,5 L10,0 Z"/>
@@ -349,11 +437,11 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="bd" Property="BorderBrush" Value="#2A4A64"/>
+                                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource BorderColorHover}"/>
                                             </Trigger>
                                             <Trigger Property="IsChecked" Value="True">
-                                                <Setter TargetName="bd" Property="BorderBrush" Value="#00FF88"/>
-                                                <Setter TargetName="Arrow" Property="Fill" Value="#00FF88"/>
+                                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentGreen}"/>
+                                                <Setter TargetName="Arrow" Property="Fill" Value="{DynamicResource AccentGreen}"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -370,8 +458,8 @@
                                    AllowsTransparency="True" Focusable="False"
                                    PopupAnimation="Slide">
                                 <Border x:Name="DropDown"
-                                        Background="#111820"
-                                        BorderBrush="#1E3048"
+                                        Background="{DynamicResource BgCard}"
+                                        BorderBrush="{DynamicResource BorderColor}"
                                         BorderThickness="1"
                                         CornerRadius="6"
                                         MinWidth="{TemplateBinding ActualWidth}"
@@ -389,7 +477,7 @@
 
         <Style TargetType="ComboBoxItem">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="Template">
@@ -401,29 +489,31 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#1E3A50"/>
-                                <Setter Property="Foreground" Value="#00FF88"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource HoverBg}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentGreen}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#112A3A"/>
-                                <Setter Property="Foreground" Value="#00FF88"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource SelBg}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentGreen}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
+        <SolidColorBrush x:Key="HoverBg" Color="{DynamicResource C_HoverBg}"/>
+        <SolidColorBrush x:Key="SelBg"   Color="{DynamicResource C_SelBg}"/>
 
         <!-- ═══════════════════════ CHECKBOX ═══════════════════════ -->
         <Style TargetType="CheckBox">
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="13"/>
         </Style>
 
         <!-- ═══════════════════════ RADIOBUTTON ═══════════════════════ -->
         <Style TargetType="RadioButton">
-            <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -431,7 +521,7 @@
 
         <!-- ═══════════════════════ LABEL ═══════════════════════ -->
         <Style TargetType="Label">
-            <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Padding" Value="0,0,0,4"/>
@@ -439,8 +529,8 @@
 
         <!-- ═══════════════════════ GROUPBOX ═══════════════════════ -->
         <Style TargetType="GroupBox">
-            <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="10"/>
             <Setter Property="Margin" Value="0,0,0,10"/>
@@ -457,11 +547,11 @@
                                     Padding="12,7">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                        <GradientStop Color="#131D28" Offset="0"/>
-                                        <GradientStop Color="#0C1520" Offset="1"/>
+                                        <GradientStop Color="{DynamicResource C_GrpHdrTop}" Offset="0"/>
+                                        <GradientStop Color="{DynamicResource C_GrpHdrBot}" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Border.Background>
-                                <TextBlock Text="{TemplateBinding Header}" Foreground="#00CCFF"
+                                <TextBlock Text="{TemplateBinding Header}" Foreground="{DynamicResource AccentBlue}"
                                            FontSize="11" FontWeight="Bold" FontFamily="Segoe UI"/>
                             </Border>
                             <Border Grid.Row="1" CornerRadius="0,0,8,8"
@@ -469,8 +559,8 @@
                                     Padding="{TemplateBinding Padding}">
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                        <GradientStop Color="#0D1620" Offset="0"/>
-                                        <GradientStop Color="#090E18" Offset="1"/>
+                                        <GradientStop Color="{DynamicResource C_GrpBodyTop}" Offset="0"/>
+                                        <GradientStop Color="{DynamicResource C_GrpBodyBot}" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Border.Background>
                                 <ContentPresenter/>
@@ -483,20 +573,20 @@
 
         <!-- ═══════════════════════ SEPARATOR ═══════════════════════ -->
         <Style TargetType="Separator">
-            <Setter Property="Background" Value="#1E3048"/>
+            <Setter Property="Background" Value="{DynamicResource BorderColor}"/>
             <Setter Property="Height" Value="1"/>
             <Setter Property="Margin" Value="0,8"/>
         </Style>
 
         <!-- ═══════════════════════ TABCONTROL ═══════════════════════ -->
         <Style TargetType="TabControl">
-            <Setter Property="Background" Value="{StaticResource BgCard}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="Background" Value="{DynamicResource BgCard}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
             <Setter Property="BorderThickness" Value="0,1,0,0"/>
         </Style>
 
         <Style TargetType="TabItem">
-            <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="Padding" Value="14,8"/>
@@ -515,11 +605,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#00FF88"/>
-                                <Setter Property="Foreground" Value="#00FF88"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentGreen}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentGreen}"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

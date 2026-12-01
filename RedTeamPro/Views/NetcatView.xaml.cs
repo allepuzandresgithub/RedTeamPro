@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -133,6 +134,100 @@ namespace RedTeamPro.Views
             _cts?.Cancel();
         }
 
+        // ── NC listener (called from PrivEsc reverse shell) ───────────
+        public async Task StartNcListener(int port)
+        {
+            _cts?.Cancel();
+            await Task.Delay(200);
+            _cts = new CancellationTokenSource();
+            _connected = false;
+
+            Dispatcher.BeginInvoke(() =>
+            {
+                TxtOutput.Text = $"[*] Listener nc en :{port} — esperando root shell...\n\n";
+                SetStatus($"Esperando root shell en :{port}...");
+                TxtListenerState.Text = $"● WAITING ROOT :{port}";
+                BtnStart.IsEnabled    = false;
+                TxtShellCmd.IsEnabled = false;
+            });
+
+            var cmd = $"nc -lvnp {port} 2>&1";
+            Dispatcher.BeginInvoke(() => AppendLine($"[CMD] {cmd}\n"));
+
+            var (proc, completed) = App.Tools.StartInteractive(cmd, OnNcLine, _cts.Token);
+            _ncProcess = proc;
+
+            try   { await completed; }
+            catch (OperationCanceledException) { }
+            finally
+            {
+                _ncProcess = null; _connected = false;
+                MainWindow.Instance.SetActiveShell(null);
+                Dispatcher.BeginInvoke(() =>
+                {
+                    TxtListenerState.Text = "";
+                    BtnStart.IsEnabled    = true;
+                    TxtShellCmd.IsEnabled = false;
+                    SetStatus("Listener detenido");
+                    AppendLine("\n[*] Sesión cerrada.");
+                });
+            }
+        }
+
+        // ── SSH Root shell (called from PrivEsc when root is obtained) ─
+        public async Task StartSshSession(string sshCmd, string label = "ROOT SHELL")
+        {
+            _cts?.Cancel();
+            await Task.Delay(200);
+            _cts = new CancellationTokenSource();
+            _connected = false;
+
+            Dispatcher.BeginInvoke(() =>
+            {
+                TxtOutput.Text = $"[*] Abriendo {label}...\n\n";
+                TxtOutput.AppendText($"[CMD] {sshCmd}\n\n");
+                SetStatus($"Conectando {label}...");
+                TxtListenerState.Text = $"● {label}";
+                BtnStart.IsEnabled = false;
+                TxtShellCmd.IsEnabled = false;
+            });
+
+            var (proc, completed) = App.Tools.StartInteractive(sshCmd, line =>
+            {
+                AppendLine(line);
+                try { MainWindow.Instance.ShellOutputTap?.Invoke(line); } catch { }
+            }, _cts.Token);
+
+            _ncProcess = proc;
+
+            // SSH is connected immediately (no "connect to" line needed)
+            _connected = true;
+            Dispatcher.BeginInvoke(() =>
+            {
+                MainWindow.Instance.SetActiveShell(_ncProcess);
+                SetStatus($"● {label} ACTIVO — escribe comandos abajo");
+                TxtListenerState.Text = $"● {label}";
+                TxtShellCmd.IsEnabled = true;
+                TxtShellCmd.Focus();
+            });
+
+            try   { await completed; }
+            catch (OperationCanceledException) { }
+            finally
+            {
+                _ncProcess = null; _connected = false;
+                MainWindow.Instance.SetActiveShell(null);
+                Dispatcher.BeginInvoke(() =>
+                {
+                    TxtListenerState.Text = "";
+                    BtnStart.IsEnabled    = true;
+                    TxtShellCmd.IsEnabled = false;
+                    SetStatus("Sesión cerrada");
+                    AppendLine("\n[*] Sesión root cerrada.");
+                });
+            }
+        }
+
         // ── Command input ─────────────────────────────────────────────
         private void TxtShellCmd_KeyDown(object sender, KeyEventArgs e)
         {
@@ -237,6 +332,26 @@ namespace RedTeamPro.Views
         {
             TxtOutput.Text += l;
             TxtOutput.ScrollToEnd();
+        }
+
+        // ── IA → Netcat: parse and pre-fill fields ───────────────────────
+        public void LoadFromCommand(string cmd)
+        {
+            // nc -lvnp 4444  → listener mode
+            var listenMatch = Regex.Match(cmd, @"nc\s+.*?-[a-z]*l[a-z]*\s+(?:-[a-z]+\s+)*(\d+)");
+            if (!listenMatch.Success)
+                listenMatch = Regex.Match(cmd, @"nc\s+(?:-\S+\s+)*(\d+)\s*$");
+            if (!listenMatch.Success)
+                listenMatch = Regex.Match(cmd, @"-p\s*(\d+)");
+            if (listenMatch.Success) TxtPort.Text = listenMatch.Groups[1].Value;
+
+            // nc HOST PORT  → connect mode
+            var connectMatch = Regex.Match(cmd, @"nc\s+(\d[\d\.]+)\s+(\d+)");
+            if (connectMatch.Success)
+            {
+                TxtLhost.Text = connectMatch.Groups[1].Value;
+                TxtLport.Text = connectMatch.Groups[2].Value;
+            }
         }
     }
 

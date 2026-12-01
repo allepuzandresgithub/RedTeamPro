@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
@@ -139,6 +141,26 @@ namespace RedTeamPro.Views
         {
             TxtOutput.Text += line + "\n";
             if (App.Config.AutoScroll) TxtOutput.ScrollToEnd();
+        }
+
+        // ── IA → Nmap: parse and pre-fill fields ────────────────────────
+        public void LoadFromCommand(string cmd)
+        {
+            // Last positional arg (not starting with -) is the target
+            var tokens = cmd.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var target = tokens.LastOrDefault(t => !t.StartsWith('-') && t != "nmap");
+            if (!string.IsNullOrEmpty(target)) TxtTarget.Text = target;
+
+            // Ports: -p 80,443 or -p-
+            var pMatch = Regex.Match(cmd, @"-p\s*(\S+)");
+            if (pMatch.Success) TxtPorts.Text = pMatch.Groups[1].Value;
+
+            // Strip known prefixes to get custom flags
+            var stripRx = Regex.Replace(cmd, @"^nmap\s+", "");
+            stripRx = Regex.Replace(stripRx, @"-p\s*\S+\s*", "");
+            if (!string.IsNullOrEmpty(target))
+                stripRx = stripRx.Replace(target, "").Trim();
+            TxtCustomFlags.Text = stripRx.Trim();
         }
     }
 }

@@ -2,12 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Newtonsoft.Json.Linq;
 using RedTeamPro.Models;
 
 namespace RedTeamPro.Views
@@ -17,6 +20,9 @@ namespace RedTeamPro.Views
         private string _ctbWslPath = "";
         private string _ctbWinPath = "";
         private readonly List<CtbNodeInfo> _nodes = new();
+        private string _selectedNodeContent = "";
+        private CancellationTokenSource? _exploitCts;
+        private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromMinutes(10) };
 
         private class CtbNodeInfo
         {
@@ -38,7 +44,7 @@ namespace RedTeamPro.Views
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
                 Title = "Open CherryTree file",
-                Filter = "CherryTree SQLite (*.ctb)|*.ctb|All files (*.*)|*.*"
+                Filter = "CherryTree SQLite (*.ctb;*.ctb~)|*.ctb;*.ctb~|All files (*.*)|*.*"
             };
             if (dlg.ShowDialog() != true) return;
 
@@ -54,9 +60,35 @@ namespace RedTeamPro.Views
         {
             _nodes.Clear();
             TreeNodes.Items.Clear();
+            TxtOutput.Text = "";
+
+            AppendOut($"[*] Fichero Windows: {_ctbWinPath}\n");
+            AppendOut($"[*] Ruta WSL:        {_ctbWslPath}\n\n");
 
             try
             {
+                // Check file is reachable from WSL
+                var check = await App.Wsl.RunAsync($"test -f '{_ctbWslPath}' && echo OK || echo NOT_FOUND");
+                if (!check.Contains("OK"))
+                {
+                    AppendOut($"[!] El fichero NO es accesible desde WSL.\n");
+                    AppendOut($"    Si está en una unidad de red o externa, cópialo a C:\\ primero.\n");
+                    AppendOut($"    Salida WSL: {check.Trim()}\n");
+                    SetStatus("Error: fichero no accesible desde WSL");
+                    return;
+                }
+
+                // List tables to confirm it's a valid CTB SQLite file
+                var tables = await App.Wsl.RunAsync($"sqlite3 '{_ctbWslPath}' \".tables\" 2>&1");
+                AppendOut($"[*] Tablas encontradas: {tables.Trim().Replace("\n", " ")}\n\n");
+
+                if (!tables.Contains("node"))
+                {
+                    AppendOut("[!] No se encontró la tabla 'node'. El fichero no es un .ctb válido o está corrupto.\n");
+                    SetStatus("Error: no es un fichero CTB válido");
+                    return;
+                }
+
                 var raw = await App.Wsl.RunAsync(
                     $"sqlite3 -separator '|||' '{_ctbWslPath}' \"SELECT node_id, name, is_richtxt FROM node ORDER BY node_id\" 2>&1");
 
@@ -89,11 +121,21 @@ namespace RedTeamPro.Views
                 foreach (var root in roots)
                     TreeNodes.Items.Add(BuildTreeItem(root));
 
-                SetStatus($"{_nodes.Count} nodos cargados");
+                if (_nodes.Count > 0)
+                {
+                    TxtOutput.Text = "";
+                    SetStatus($"{_nodes.Count} nodos cargados");
+                }
+                else
+                {
+                    AppendOut("[!] El fichero es válido pero no tiene nodos.\n");
+                    SetStatus("0 nodos");
+                }
             }
             catch (Exception ex)
             {
-                SetStatus($"Error: {ex.Message}");
+                SetStatus("Error cargando fichero");
+                AppendOut($"[!] Excepción: {ex.Message}\n");
             }
         }
 
@@ -120,7 +162,8 @@ namespace RedTeamPro.Views
                 var raw = await App.Wsl.RunAsync(
                     $"sqlite3 '{_ctbWslPath}' \"SELECT txt FROM node WHERE node_id={node.Id}\" 2>&1");
                 var content = node.IsRichText ? StripXml(raw) : raw;
-                TxtOutput.Text = $"[{node.Name}]\n{new string('═', 50)}\n{content.Trim()}\n";
+                _selectedNodeContent = content.Trim();
+                TxtOutput.Text = $"[{node.Name}]\n{new string('═', 50)}\n{_selectedNodeContent}\n";
                 SetStatus($"Node: {node.Name}");
             }
             catch (Exception ex) { SetStatus($"Error: {ex.Message}"); }
@@ -221,6 +264,82 @@ namespace RedTeamPro.Views
             if (p.Length >= 2 && p[1] == ':')
                 p = $"/mnt/{char.ToLower(p[0])}{p[2..]}";
             return p;
+        }
+
+        private async void BtnExploit_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(_selectedNodeContent))
+            {
+                TxtOutput.Text = "[!] Selecciona primero un nodo del árbol.\n";
+                return;
+            }
+
+            _exploitCts?.Cancel();
+            _exploitCts = new CancellationTokenSource();
+
+            var baseUrl = App.Config.OllamaUrl.TrimEnd('/');
+            var model   = App.Config.OllamaModel;
+
+            var prompt = $@"Eres un pentester experto. Analiza este hallazgo de seguridad y explica en detalle cómo explotarlo:
+
+{_selectedNodeContent}
+
+Responde en español con estas secciones:
+1. Descripción de la vulnerabilidad
+2. Requisitos previos
+3. Pasos de explotación (con comandos reales y ejecutables)
+4. Herramientas recomendadas
+5. Post-explotación posible
+6. Mitigación";
+
+            TxtOutput.Text = $"[IA] Analizando vulnerabilidad con {model}...\n\n";
+            SetStatus("Consultando Ollama...");
+
+            try
+            {
+                var body = new JObject { ["model"] = model, ["prompt"] = prompt, ["stream"] = true };
+                var req  = new HttpRequestMessage(HttpMethod.Post, $"{baseUrl}/api/generate")
+                {
+                    Content = new StringContent(body.ToString(), Encoding.UTF8, "application/json")
+                };
+                using var resp = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, _exploitCts.Token);
+                resp.EnsureSuccessStatusCode();
+
+                using var stream = await resp.Content.ReadAsStreamAsync(_exploitCts.Token);
+                using var reader = new System.IO.StreamReader(stream);
+                while (!reader.EndOfStream && !_exploitCts.Token.IsCancellationRequested)
+                {
+                    var line = await reader.ReadLineAsync();
+                    if (string.IsNullOrEmpty(line)) continue;
+                    try
+                    {
+                        var obj   = JObject.Parse(line);
+                        var token = obj["response"]?.ToString() ?? "";
+                        if (!string.IsNullOrEmpty(token))
+                            Dispatcher.BeginInvoke(() => { TxtOutput.Text += token; TxtOutput.ScrollToEnd(); });
+                        if (obj["done"]?.ToObject<bool>() == true) break;
+                    }
+                    catch { }
+                }
+                SetStatus("Análisis completado");
+            }
+            catch (OperationCanceledException) { SetStatus("Cancelado"); }
+            catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                AppendOut($"\n[!] Modelo '{model}' no encontrado. Actualiza el modelo en Settings > Ollama.\n");
+                SetStatus("Error: modelo no encontrado");
+            }
+            catch (Exception ex)
+            {
+                AppendOut($"\n[!] Error: {ex.Message}\n");
+                SetStatus("Error");
+            }
+        }
+
+        private void BtnExploitStop_Click(object sender, RoutedEventArgs e)
+        {
+            _exploitCts?.Cancel();
+            SetStatus("Cancelado");
         }
 
         private void SetStatus(string s) => TxtStatus.Text = s;

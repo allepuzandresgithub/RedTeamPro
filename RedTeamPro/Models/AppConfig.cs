@@ -26,6 +26,8 @@ namespace RedTeamPro.Models
         public string OllamaModel { get; set; } = "llama3";
         public string ClaudeApiKey { get; set; } = "";
         public string ClaudeModel { get; set; } = "claude-sonnet-4-6";
+        public string IconTheme { get; set; } = "green";
+        public string VisualTheme { get; set; } = "havoc";
 
         private static readonly string ConfigPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),

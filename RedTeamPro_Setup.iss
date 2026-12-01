@@ -3,12 +3,12 @@
 [Setup]
 AppId={{F3A7B2C1-D4E5-4F67-89AB-CD1234EF5678}
 AppName=RedTeamPro
-AppVersion=3.0.0
-AppVerName=RedTeamPro v3.0.0
+AppVersion=5.5.0
+AppVerName=RedTeamPro v5.5.0
 DefaultDirName={autopf}\RedTeamPro
 DefaultGroupName=RedTeamPro
 OutputDir=installer_output
-OutputBaseFilename=RedTeamPro_Setup_v3.0.0
+OutputBaseFilename=RedTeamPro_Setup_v5.5.0
 SetupIconFile=RedTeamPro\Assets\app.ico
 UninstallDisplayIcon={app}\RedTeamPro.exe
 Compression=lzma2
@@ -27,12 +27,8 @@ Name: "desktopicon";  Description: "Crear acceso directo en el escritorio"; Grou
 Name: "autostart";    Description: "Iniciar con Windows (inicio automatico)"; GroupDescription: "Opciones adicionales:"; Flags: unchecked
 
 [Files]
-Source: "publish_v3_5\RedTeamPro.exe";                  DestDir: "{app}"; Flags: ignoreversion
-Source: "publish_v3_5\D3DCompiler_47_cor3.dll";          DestDir: "{app}"; Flags: ignoreversion
-Source: "publish_v3_5\PenImc_cor3.dll";                  DestDir: "{app}"; Flags: ignoreversion
-Source: "publish_v3_5\PresentationNative_cor3.dll";      DestDir: "{app}"; Flags: ignoreversion
-Source: "publish_v3_5\vcruntime140_cor3.dll";            DestDir: "{app}"; Flags: ignoreversion
-Source: "publish_v3_5\wpfgfx_cor3.dll";                  DestDir: "{app}"; Flags: ignoreversion
+Source: "publish\RedTeamPro.exe";   DestDir: "{app}"; Flags: ignoreversion
+Source: "RedTeamPro\Assets\*";      DestDir: "{app}\Assets"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autodesktop}\RedTeamPro";          Filename: "{app}\RedTeamPro.exe"; Tasks: desktopicon

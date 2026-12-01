@@ -1,0 +1,492 @@
+<UserControl x:Class="RedTeamPro.Views.SqlmapView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource BgPrimary}">
+    <UserControl.Resources>
+        <Style x:Key="TabHdr" TargetType="TabItem">
+            <Setter Property="Background" Value="#0C1117"/>
+            <Setter Property="Foreground" Value="#6B8099"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="bd" Background="{DynamicResource BgSecondary}" BorderBrush="#1A2A3A"
+                                BorderThickness="0,0,1,0" Padding="10,7">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#0E1E30"/>
+                                <Setter TargetName="bd" Property="BorderThickness" Value="0,2,1,0"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#FF3355"/>
+                                <Setter Property="Foreground" Value="#FF3355"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#E2EEFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1" Padding="20,12">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#1A0A0E" Offset="0"/>
+                    <GradientStop Color="#080E18" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <StackPanel Orientation="Horizontal">
+                <Image Source="{DynamicResource ico_Cloud_Vulnerability}" Width="20" Height="20" Margin="0,0,10,0"/>
+                <StackPanel>
+                    <TextBlock Text="SQLMAP — SQL INJECTION AUTOMATION" Foreground="#FF3355" FontSize="14" FontWeight="Bold"/>
+                    <TextBlock Text="detection · exploitation · enumeration · os-shell" Foreground="#3A5577" FontSize="10"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="330"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: tabbed options -->
+            <Border Grid.Column="0" BorderBrush="#1A2A3A" BorderThickness="0,0,1,0" Background="{DynamicResource BgSecondary}">
+                <TabControl TabStripPlacement="Top" Background="{DynamicResource BgSecondary}" BorderThickness="0"
+                            Padding="0" Margin="0">
+                    <TabControl.Resources>
+                        <Style TargetType="TabPanel">
+                            <Setter Property="Background" Value="#090D14"/>
+                        </Style>
+                    </TabControl.Resources>
+
+                    <!-- ══ TAB 1: TARGET ══ -->
+                    <TabItem Header="TARGET" Style="{StaticResource TabHdr}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource BgSecondary}">
+                            <StackPanel Margin="14,12,14,14">
+
+                                <TextBlock Text="URL (-u)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtUrl" Style="{StaticResource DarkTextBox}"
+                                         Text="http://" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="REQUEST FILE (-r)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtRequestFile" Style="{StaticResource DarkTextBox}"
+                                             ToolTip="Fichero de petición HTTP capturado (Burp)"/>
+                                    <Button Grid.Column="1" Content="..." Style="{StaticResource BtnBlue}"
+                                            Padding="8,5" Margin="4,0,0,0" Click="BtnBrowseReq_Click"/>
+                                </Grid>
+
+                                <TextBlock Text="POST DATA (--data)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtData" Style="{StaticResource DarkTextBox}"
+                                         Height="48" TextWrapping="Wrap" AcceptsReturn="True"
+                                         ToolTip="ej: user=foo&amp;pass=bar" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="PARÁMETRO (-p)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtParam" Style="{StaticResource DarkTextBox}"
+                                         ToolTip="Fuerza testeo de este parámetro (ej: id,user)" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="COOKIE (--cookie)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtCookie" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="HEADERS (--headers)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtHeaders" Style="{StaticResource DarkTextBox}"
+                                         Height="44" TextWrapping="Wrap" AcceptsReturn="True"
+                                         ToolTip="ej: Accept-Language: fr\nETag: 123" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="USER AGENT (--user-agent)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtUserAgent" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="MÉTODO (--method)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <ComboBox x:Name="CmbMethod" Margin="0,0,0,10">
+                                    <ComboBoxItem Content="GET" IsSelected="True"/>
+                                    <ComboBoxItem Content="POST"/>
+                                    <ComboBoxItem Content="PUT"/>
+                                    <ComboBoxItem Content="DELETE"/>
+                                    <ComboBoxItem Content="PATCH"/>
+                                </ComboBox>
+
+                                <TextBlock Text="PROXY (--proxy)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtProxy" Style="{StaticResource DarkTextBox}"
+                                         ToolTip="ej: http://127.0.0.1:8080" Margin="0,0,0,10"/>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="TIMEOUT (seg)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="TxtTimeout" Style="{StaticResource DarkTextBox}" Text="30"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="DELAY (seg)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="TxtDelay" Style="{StaticResource DarkTextBox}" Text="0"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="RETRIES" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="TxtRetries" Style="{StaticResource DarkTextBox}" Text="3"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="THREADS" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="TxtThreads" Style="{StaticResource DarkTextBox}" Text="1"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <CheckBox x:Name="ChkRandomAgent" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5">
+                                    <TextBlock Text="--random-agent" Foreground="#6B8099" FontSize="12"/>
+                                </CheckBox>
+                                <CheckBox x:Name="ChkTor" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5">
+                                    <TextBlock Text="--tor (ruta por Tor)" Foreground="#6B8099" FontSize="12"/>
+                                </CheckBox>
+                                <CheckBox x:Name="ChkBatch" Foreground="#55CC77" IsChecked="True" Margin="0,0,0,5">
+                                    <TextBlock Text="--batch (sin prompts interactivos)" Foreground="#55CC77" FontSize="12"/>
+                                </CheckBox>
+                                <CheckBox x:Name="ChkForms" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5">
+                                    <TextBlock Text="--forms (parsear y testear forms)" Foreground="#6B8099" FontSize="12"/>
+                                </CheckBox>
+                                <CheckBox x:Name="ChkForce" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5">
+                                    <TextBlock Text="--force-ssl (forzar HTTPS)" Foreground="#6B8099" FontSize="12"/>
+                                </CheckBox>
+                                <CheckBox x:Name="ChkIgnoreCode" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5">
+                                    <TextBlock Text="--ignore-code 401 (ignorar http code)" Foreground="#6B8099" FontSize="12"/>
+                                </CheckBox>
+                                <CheckBox x:Name="ChkMobile" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,14">
+                                    <TextBlock Text="--mobile (imitar smartphone)" Foreground="#6B8099" FontSize="12"/>
+                                </CheckBox>
+
+                                <TextBlock Text="CRAWL --crawl (0=off)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtCrawl" Style="{StaticResource DarkTextBox}" Text="0" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="SECOND ORDER URL (--second-url)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtSecondUrl" Style="{StaticResource DarkTextBox}"
+                                         ToolTip="URL de la respuesta para inyección de segundo orden" Margin="0,0,0,10"/>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- ══ TAB 2: DETECTION ══ -->
+                    <TabItem Header="DETECT" Style="{StaticResource TabHdr}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource BgSecondary}">
+                            <StackPanel Margin="14,12,14,14">
+
+                                <TextBlock Text="LEVEL (1-5)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <ComboBox x:Name="CmbLevel" Margin="0,0,0,4">
+                                    <ComboBoxItem Content="1 — mínimo (defecto)" Tag="1" IsSelected="True"/>
+                                    <ComboBoxItem Content="2 — cookies y headers" Tag="2"/>
+                                    <ComboBoxItem Content="3 — User-Agent y Referer" Tag="3"/>
+                                    <ComboBoxItem Content="4 — más vectores" Tag="4"/>
+                                    <ComboBoxItem Content="5 — máximo" Tag="5"/>
+                                </ComboBox>
+                                <TextBlock Text="Cuantos más tests, más lento pero más completo" Foreground="#3A5577" FontSize="10" Margin="0,0,0,12"/>
+
+                                <TextBlock Text="RISK (1-3)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <ComboBox x:Name="CmbRisk" Margin="0,0,0,4">
+                                    <ComboBoxItem Content="1 — sin riesgo (defecto)" Tag="1" IsSelected="True"/>
+                                    <ComboBoxItem Content="2 — heavy queries" Tag="2"/>
+                                    <ComboBoxItem Content="3 — OR-based (puede modificar datos)" Tag="3"/>
+                                </ComboBox>
+                                <TextBlock Text="Risk 3 puede modificar datos en la BD" Foreground="#AA3333" FontSize="10" Margin="0,0,0,12"/>
+
+                                <TextBlock Text="DBMS (--dbms)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <ComboBox x:Name="CmbDbms" Margin="0,0,0,14">
+                                    <ComboBoxItem Content="Auto-detectar" Tag="" IsSelected="True"/>
+                                    <ComboBoxItem Content="MySQL" Tag="MySQL"/>
+                                    <ComboBoxItem Content="PostgreSQL" Tag="PostgreSQL"/>
+                                    <ComboBoxItem Content="Microsoft SQL Server" Tag="Microsoft SQL Server"/>
+                                    <ComboBoxItem Content="Oracle" Tag="Oracle"/>
+                                    <ComboBoxItem Content="SQLite" Tag="SQLite"/>
+                                    <ComboBoxItem Content="Microsoft Access" Tag="Microsoft Access"/>
+                                    <ComboBoxItem Content="IBM DB2" Tag="IBM DB2"/>
+                                    <ComboBoxItem Content="Firebird" Tag="Firebird"/>
+                                    <ComboBoxItem Content="SAP MaxDB" Tag="SAP MaxDB"/>
+                                    <ComboBoxItem Content="Sybase" Tag="Sybase"/>
+                                    <ComboBoxItem Content="Informix" Tag="Informix"/>
+                                    <ComboBoxItem Content="MariaDB" Tag="MariaDB"/>
+                                    <ComboBoxItem Content="HSQLDB" Tag="HSQLDB"/>
+                                    <ComboBoxItem Content="H2" Tag="H2"/>
+                                    <ComboBoxItem Content="MonetDB" Tag="MonetDB"/>
+                                    <ComboBoxItem Content="Apache Derby" Tag="Apache Derby"/>
+                                    <ComboBoxItem Content="ClickHouse" Tag="ClickHouse"/>
+                                </ComboBox>
+
+                                <TextBlock Text="TÉCNICAS --technique" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="ChkTechB" Content="B — Boolean-based blind" Foreground="#6B8099" IsChecked="True" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkTechE" Content="E — Error-based" Foreground="#6B8099" IsChecked="True" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkTechU" Content="U — Union query-based" Foreground="#6B8099" IsChecked="True" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkTechS" Content="S — Stacked queries" Foreground="#6B8099" IsChecked="True" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkTechT" Content="T — Time-based blind" Foreground="#6B8099" IsChecked="True" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkTechQ" Content="Q — Inline queries" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,14"/>
+
+                                <TextBlock Text="TIME-SEC --time-sec (blind)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtTimeSec" Style="{StaticResource DarkTextBox}" Text="5" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="UNION COLS --union-cols (ej: 1-10)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtUnionCols" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="PREFIX --prefix" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtPrefix" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="SUFFIX --suffix" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtSuffix" Style="{StaticResource DarkTextBox}" Margin="0,0,0,14"/>
+
+                                <TextBlock Text="STRING VÁLIDA --string" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtString" Style="{StaticResource DarkTextBox}"
+                                         ToolTip="Cadena presente cuando la query es True" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="STRING INVÁLIDA --not-string" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtNotString" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="REGEXP --regexp" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtRegexp" Style="{StaticResource DarkTextBox}" Margin="0,0,0,14"/>
+
+                                <TextBlock Text="TAMPER SCRIPTS --tamper" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <ComboBox x:Name="CmbTamperPreset" Margin="0,0,0,5"
+                                          SelectionChanged="CmbTamperPreset_SelectionChanged">
+                                    <ComboBoxItem Content="(ninguno)" Tag="" IsSelected="True"/>
+                                    <ComboBoxItem Content="space2comment" Tag="space2comment"/>
+                                    <ComboBoxItem Content="between" Tag="between"/>
+                                    <ComboBoxItem Content="charencode" Tag="charencode"/>
+                                    <ComboBoxItem Content="charunicodeencode" Tag="charunicodeencode"/>
+                                    <ComboBoxItem Content="equaltolike" Tag="equaltolike"/>
+                                    <ComboBoxItem Content="greatest" Tag="greatest"/>
+                                    <ComboBoxItem Content="ifnull2ifisnull" Tag="ifnull2ifisnull"/>
+                                    <ComboBoxItem Content="modsecurityversioned" Tag="modsecurityversioned"/>
+                                    <ComboBoxItem Content="percentage" Tag="percentage"/>
+                                    <ComboBoxItem Content="randomcase" Tag="randomcase"/>
+                                    <ComboBoxItem Content="securesphere" Tag="securesphere"/>
+                                    <ComboBoxItem Content="sp_password" Tag="sp_password"/>
+                                    <ComboBoxItem Content="unmagicquotes" Tag="unmagicquotes"/>
+                                    <ComboBoxItem Content="-- Personalizado --" Tag="custom"/>
+                                </ComboBox>
+                                <TextBox x:Name="TxtTamper" Style="{StaticResource DarkTextBox}"
+                                         ToolTip="ej: space2comment,charencode" Margin="0,0,0,14"/>
+
+                                <CheckBox x:Name="ChkSmart" Content="--smart (solo si heurística positiva)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5"/>
+                                <CheckBox x:Name="ChkSkipWaf" Content="--skip-waf (saltar detección WAF)" Foreground="#FF9955" IsChecked="True" Margin="0,0,0,5"/>
+                                <CheckBox x:Name="ChkIdentifyWaf" Content="--identify-waf" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5"/>
+                                <CheckBox x:Name="ChkTextOnly" Content="--text-only (ignorar tags)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5"/>
+                                <CheckBox x:Name="ChkFingerprint" Content="-f (fingerprint DBMS)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5"/>
+                                <CheckBox x:Name="ChkHex" Content="--hex (usar conversión hex)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5"/>
+                                <CheckBox x:Name="ChkNoCast" Content="--no-cast (desactivar casting)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5"/>
+                                <CheckBox x:Name="ChkNoEscape" Content="--no-escape" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5"/>
+                                <CheckBox x:Name="ChkInvalidLogical" Content="--invalid-logical" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5"/>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- ══ TAB 3: ENUMERATION ══ -->
+                    <TabItem Header="ENUM" Style="{StaticResource TabHdr}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource BgSecondary}">
+                            <StackPanel Margin="14,12,14,14">
+
+                                <TextBlock Text="SCOPE" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="ChkGetBanner" Content="-b  (banner DBMS)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkGetDbs" Content="--dbs  (listar bases de datos)" Foreground="#55CC77" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkGetTables" Content="--tables  (listar tablas)" Foreground="#55CC77" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkGetColumns" Content="--columns  (listar columnas)" Foreground="#55CC77" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkGetSchema" Content="--schema  (esquema completo)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkCount" Content="--count  (contar registros)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkDump" Content="--dump  (volcar tabla)" Foreground="#FF9955" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkDumpAll" Content="--dump-all  (volcar todo)" Foreground="#FF5555" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkCurrentUser" Content="--current-user" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkCurrentDb" Content="--current-db" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkHostname" Content="--hostname" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkIsDba" Content="--is-dba  (¿es DBA?)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkGetUsers" Content="--users  (usuarios DBMS)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkGetPasswds" Content="--passwords  (hashes)" Foreground="#FF9955" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkGetPrivs" Content="--privileges" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkGetRoles" Content="--roles" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkComments" Content="--comments" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkExcludeSysdbs" Content="--exclude-sysdbs" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,14"/>
+
+                                <TextBlock Text="BASE DE DATOS (-D)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtDatabase" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="TABLA (-T)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtTable" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="COLUMNA (-C)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtColumn" Style="{StaticResource DarkTextBox}" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="USUARIO (-U)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtUser" Style="{StaticResource DarkTextBox}"
+                                         ToolTip="CU = usuario actual" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="WHERE --where" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtWhere" Style="{StaticResource DarkTextBox}"
+                                         ToolTip="Condición WHERE para dump (ej: id=1)" Margin="0,0,0,10"/>
+
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="START --start" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="TxtStart" Style="{StaticResource DarkTextBox}" ToolTip="Primera fila"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="STOP --stop" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                        <TextBox x:Name="TxtStop" Style="{StaticResource DarkTextBox}" ToolTip="Última fila"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="SQL QUERY --sql-query" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtSqlQuery" Style="{StaticResource DarkTextBox}"
+                                         ToolTip="ej: SELECT user,password FROM users" Margin="0,0,0,14"/>
+
+                                <TextBlock Text="BRUTE FORCE" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="ChkCommonTables" Content="--common-tables" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkCommonColumns" Content="--common-columns" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkCommonFiles" Content="--common-files" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,10"/>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- ══ TAB 4: ADVANCED ══ -->
+                    <TabItem Header="ADVANCED" Style="{StaticResource TabHdr}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource BgSecondary}">
+                            <StackPanel Margin="14,12,14,14">
+
+                                <TextBlock Text="OS / SHELL" Foreground="#FF3355" FontSize="10" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="ChkOsShell" Content="--os-shell  (shell interactiva)" Foreground="#FF5555" IsChecked="False" Margin="0,0,0,5"/>
+                                <CheckBox x:Name="ChkPrivEsc" Content="--priv-esc  (escalada privilegios)" Foreground="#FF9955" IsChecked="False" Margin="0,0,0,5"/>
+
+                                <TextBlock Text="OS COMMAND --os-cmd" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,8,0,5"/>
+                                <TextBox x:Name="TxtOsCmd" Style="{StaticResource DarkTextBox}"
+                                         ToolTip="ej: id  o  whoami" Margin="0,0,0,14"/>
+
+                                <TextBlock Text="FILE SYSTEM" Foreground="#FF9955" FontSize="10" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <TextBlock Text="LEER FICHERO --file-read" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtFileRead" Style="{StaticResource DarkTextBox}"
+                                         ToolTip="ej: /etc/passwd" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="ESCRIBIR FICHERO LOCAL --file-write" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtFileWrite" Style="{StaticResource DarkTextBox}"/>
+                                    <Button Grid.Column="1" Content="..." Style="{StaticResource BtnBlue}"
+                                            Padding="8,5" Margin="4,0,0,0" Click="BtnBrowseWrite_Click"/>
+                                </Grid>
+
+                                <TextBlock Text="DESTINO EN SERVIDOR --file-dest" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtFileDest" Style="{StaticResource DarkTextBox}"
+                                         ToolTip="ej: /var/www/html/shell.php" Margin="0,0,0,14"/>
+
+                                <TextBlock Text="WINDOWS REGISTRY" Foreground="#4DC0FF" FontSize="10" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="ChkRegRead" Content="--reg-read" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkRegAdd" Content="--reg-add" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkRegDel" Content="--reg-del" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5"/>
+                                <TextBlock Text="REG KEY" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtRegKey" Style="{StaticResource DarkTextBox}" Margin="0,0,0,5"/>
+                                <TextBlock Text="REG VALUE / DATA / TYPE" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtRegValue" Style="{StaticResource DarkTextBox}" ToolTip="--reg-value" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtRegData" Style="{StaticResource DarkTextBox}" ToolTip="--reg-data" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtRegType" Style="{StaticResource DarkTextBox}" ToolTip="--reg-type (ej: REG_SZ)" Margin="0,0,0,14"/>
+
+                                <TextBlock Text="SESIÓN / OUTPUT" Foreground="#4DC0FF" FontSize="10" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="ChkFlushSession" Content="--flush-session" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkFreshQueries" Content="--fresh-queries" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkParseErrors" Content="--parse-errors" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkEta" Content="--eta (tiempo estimado)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkBeep" Content="--beep (pitido al encontrar sqli)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5"/>
+
+                                <TextBlock Text="OUTPUT DIR --output-dir" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,4,0,5"/>
+                                <TextBox x:Name="TxtOutputDir" Style="{StaticResource DarkTextBox}"
+                                         ToolTip="Directorio donde guardar resultados" Margin="0,0,0,14"/>
+
+                                <TextBlock Text="MISCELLANEOUS" Foreground="#4DC0FF" FontSize="10" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="ChkListTampers" Content="--list-tampers" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkCleanup" Content="--cleanup (borrar UDF/tablas)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkPurge" Content="--purge (borrar sesión)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,4"/>
+                                <CheckBox x:Name="ChkUpdate" Content="--update (actualizar sqlmap)" Foreground="#6B8099" IsChecked="False" Margin="0,0,0,5"/>
+
+                                <TextBlock Text="VERBOSITY -v (0-6)" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,4,0,5"/>
+                                <ComboBox x:Name="CmbVerbosity" Margin="0,0,0,14">
+                                    <ComboBoxItem Content="1 — info (defecto)" Tag="1" IsSelected="True"/>
+                                    <ComboBoxItem Content="0 — solo resultados" Tag="0"/>
+                                    <ComboBoxItem Content="2 — debug" Tag="2"/>
+                                    <ComboBoxItem Content="3 — payloads inyectados" Tag="3"/>
+                                    <ComboBoxItem Content="4 — peticiones HTTP" Tag="4"/>
+                                    <ComboBoxItem Content="5 — respuestas HTTP" Tag="5"/>
+                                    <ComboBoxItem Content="6 — todo" Tag="6"/>
+                                </ComboBox>
+
+                                <TextBlock Text="ARGS EXTRA" Foreground="#2A4060" FontSize="10" FontWeight="Bold" Margin="0,0,0,5"/>
+                                <TextBox x:Name="TxtExtra" Style="{StaticResource DarkTextBox}"
+                                         ToolTip="Flags adicionales al final del comando" Margin="0,0,0,10"/>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                </TabControl>
+            </Border>
+
+            <!-- Right: output -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Toolbar -->
+                <Border Grid.Row="0" Background="{DynamicResource InkBg2}" Padding="14,8" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtStatus" Text="Ready" Foreground="#6B8099" FontFamily="Consolas" FontSize="12"/>
+                            <TextBlock x:Name="TxtFindCount" Text="" Foreground="#FF3355" FontFamily="Consolas" FontSize="12" Margin="14,0,0,0" FontWeight="Bold"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="&#x25BA; RUN" Style="{StaticResource BtnGreen}"
+                                    Padding="14,5" Margin="0,0,6,0" Click="BtnRun_Click"/>
+                            <Button Content="&#x25A0; STOP" Style="{StaticResource BtnRed}"
+                                    Padding="10,5" Margin="0,0,6,0" Click="BtnStop_Click"/>
+                            <Button Content="Clear" Style="{StaticResource BtnBlue}"
+                                    Padding="10,5" Margin="0,0,6,0" Click="BtnClear_Click"/>
+                            <Button Content="Save" Style="{StaticResource BtnYellow}"
+                                    Padding="10,5" Click="BtnSave_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <TextBox x:Name="TxtOutput" Grid.Row="1" Style="{StaticResource OutputBox}"
+                         Text="[sqlmap] Configura el target y pulsa RUN.&#x0a;"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

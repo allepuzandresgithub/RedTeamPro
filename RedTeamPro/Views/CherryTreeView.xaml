@@ -1,16 +1,16 @@
 <UserControl x:Class="RedTeamPro.Views.CherryTreeView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#080E16">
+             Background="{DynamicResource ViewBg}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1" Padding="20,12">
+        <Border Grid.Row="0" Background="{DynamicResource PanelBg}" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1" Padding="20,12">
             <StackPanel Orientation="Horizontal">
-                <Image Source="Assets/Router Symbol.ico" Width="20" Height="20" Margin="0,0,10,0"/>
+                <Image Source="{DynamicResource ico_Router_Symbol}"  Width="20" Height="20" Margin="0,0,10,0"/>
                 <TextBlock Text="CHERRYTREE" Foreground="#FF3355" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
                 <TextBlock Text=" — Import Machine Reports" Foreground="#2A4060" FontSize="12" VerticalAlignment="Center"/>
             </StackPanel>
@@ -22,7 +22,7 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Background="#0A1220" BorderBrush="#1A2A3A" BorderThickness="0,0,1,0">
+            <Border Grid.Column="0" Background="{DynamicResource PanelBg}" BorderBrush="#1A2A3A" BorderThickness="0,0,1,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="14">
 
@@ -34,7 +34,7 @@
                                    TextWrapping="Wrap"/>
 
                         <TextBlock Text="NODOS" Foreground="#3A5577" FontSize="10" FontWeight="Bold" Margin="0,0,0,6"/>
-                        <TreeView x:Name="TreeNodes" Background="#060C18" Foreground="#8BCFFF"
+                        <TreeView x:Name="TreeNodes" Background="{DynamicResource PanelBg2}" Foreground="#8BCFFF"
                                   BorderBrush="#1A2A3A" BorderThickness="1"
                                   FontFamily="Cascadia Code, Consolas" FontSize="12"
                                   Height="200" Margin="0,0,0,10"
@@ -51,7 +51,7 @@
                         <Separator Margin="0,4"/>
 
                         <TextBlock Text="KNOWLEDGE BASE" Foreground="#3A5577" FontSize="10" FontWeight="Bold" Margin="0,6,0,6"/>
-                        <ListBox x:Name="LstKb" Background="#060C18" Foreground="#8BCFFF"
+                        <ListBox x:Name="LstKb" Background="{DynamicResource PanelBg2}" Foreground="#8BCFFF"
                                  BorderBrush="#1A2A3A" BorderThickness="1"
                                  FontFamily="Cascadia Code, Consolas" FontSize="11"
                                  Height="150" Margin="0,0,0,8"
@@ -66,13 +66,22 @@
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <Border Grid.Row="0" Background="#060C18" Padding="14,8" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1">
+                <Border Grid.Row="0" Background="{DynamicResource PanelBg2}" Padding="14,8" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1">
                     <TextBlock x:Name="TxtStatus" Text="Abre un fichero .ctb para explorar" Foreground="#6B8099"
                                FontFamily="Cascadia Code, Consolas" FontSize="12" VerticalAlignment="Center"/>
                 </Border>
-                <TextBox x:Name="TxtOutput" Grid.Row="1" Style="{StaticResource OutputBox}"
+                <Border Grid.Row="1" Background="{DynamicResource PanelBg}" Padding="8,6" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="⚡ Explotar con IA (Ollama)" Style="{StaticResource BtnRed}"
+                                Padding="10,5" Margin="0,0,8,0" Click="BtnExploit_Click"/>
+                        <Button Content="Stop" Style="{StaticResource BtnYellow}"
+                                Padding="8,5" Click="BtnExploitStop_Click"/>
+                    </StackPanel>
+                </Border>
+                <TextBox x:Name="TxtOutput" Grid.Row="2" Style="{StaticResource OutputBox}"
                          Text="[CherryTree] Abre un fichero .ctb para explorar los nodos del reporte.&#x0a;&#x0a;Importa reportes de máquinas completadas a la Knowledge Base&#x0a;para que la IA Local y Claude puedan buscar similitudes.&#x0a;"/>
             </Grid>
         </Grid>

@@ -29,6 +29,10 @@ namespace RedTeamPro
         private WiFiView?          _wifi;
         private ReaverView?        _reaver;
         private PixieView?         _pixie;
+        private FeroxbusterView?   _feroxbuster;
+        private SqlmapView?        _sqlmap;
+        private WindowsAttacksView? _winAttacks;
+        private DnsView?           _dns;
         private NetcatView?        _netcat;
         private ScriptView?        _script;
         private WiresharkView?     _wireshark;
@@ -97,6 +101,8 @@ namespace RedTeamPro
                 ShowView(tag);
         }
 
+        public void NavigateTo(string name) => Dispatcher.BeginInvoke(() => ShowView(name));
+
         private void ShowView(string name)
         {
             SetStatus($"Module: {name}");
@@ -121,6 +127,10 @@ namespace RedTeamPro
                 "Wifite"       => _wifi         ??= new WiFiView(),
                 "Reaver"       => _reaver       ??= new ReaverView(),
                 "Pixie"        => _pixie        ??= new PixieView(),
+                "Feroxbuster"  => _feroxbuster  ??= new FeroxbusterView(),
+                "Sqlmap"       => _sqlmap       ??= new SqlmapView(),
+                "WindowsAttacks" => _winAttacks ??= new WindowsAttacksView(),
+                "Dns"          => _dns          ??= new DnsView(),
                 "Netcat"       => _netcat       ??= new NetcatView(),
                 "Wireshark"    => _wireshark    ??= new WiresharkView(),
                 "Curl"         => _curl         ??= new CurlView(),
@@ -250,6 +260,8 @@ namespace RedTeamPro
         // ── Active NC shell session ───────────────────────────────────
         public System.Diagnostics.Process? ActiveShellProcess { get; private set; }
         public Action<string>? ShellOutputTap { get; set; }
+
+        public NetcatView NetcatPanel => _netcat ??= new NetcatView();
 
         public void SetActiveShell(System.Diagnostics.Process? proc)
         {

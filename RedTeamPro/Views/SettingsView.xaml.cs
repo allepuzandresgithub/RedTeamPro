@@ -1,7 +1,12 @@
 using System;
+using System.Diagnostics;
+using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using RedTeamPro.Models;
 
 namespace RedTeamPro.Views
 {
@@ -21,6 +26,9 @@ namespace RedTeamPro.Views
             TxtWebExt.Text = App.Config.WebExtensions;
             ChkAutoScroll.IsChecked = App.Config.AutoScroll;
             await LoadHostsAsync();
+            BtnLoadWinHosts_Click(this, null!);
+            HighlightActiveSwatch(App.Config.IconTheme);
+            HighlightActiveVisualSwatch(App.Config.VisualTheme);
         }
 
         private async Task LoadDistrosAsync()
@@ -154,6 +162,150 @@ namespace RedTeamPro.Views
             // Opens nano in a new WSL window
             await App.Wsl.RunAsync("wt.exe wsl -d " + App.Config.WslDistro + " -- sudo nano /etc/hosts");
             TxtHostsStatus.Text = "Editor abierto";
+        }
+
+        // ── Windows hosts file ────────────────────────────────────────
+        private const string WinHostsPath = @"C:\Windows\System32\drivers\etc\hosts";
+
+        private void BtnLoadWinHosts_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                TxtWinHosts.Text = File.ReadAllText(WinHostsPath);
+                TxtWinHostsStatus.Text = "Cargado";
+            }
+            catch (Exception ex)
+            {
+                TxtWinHostsStatus.Text = $"Error: {ex.Message}";
+            }
+        }
+
+        private void BtnAddWinHost_Click(object sender, RoutedEventArgs e)
+        {
+            var entry = TxtWinHostsEntry.Text.Trim();
+            if (string.IsNullOrEmpty(entry)) { TxtWinHostsStatus.Text = "Escribe una entrada primero"; return; }
+            var current = TxtWinHosts.Text.TrimEnd();
+            if (!current.Contains(entry))
+            {
+                TxtWinHosts.Text = current + Environment.NewLine + entry;
+                TxtWinHostsEntry.Text = "";
+                TxtWinHostsStatus.Text = "Entrada añadida (no guardada)";
+            }
+            else
+            {
+                TxtWinHostsStatus.Text = "La entrada ya existe";
+            }
+        }
+
+        private void BtnSaveWinHosts_Click(object sender, RoutedEventArgs e)
+        {
+            var content = TxtWinHosts.Text;
+            // Try direct write first (works if app is elevated)
+            try
+            {
+                File.WriteAllText(WinHostsPath, content);
+                TxtWinHostsStatus.Text = "Guardado correctamente";
+                return;
+            }
+            catch (UnauthorizedAccessException) { }
+            catch (IOException) { }
+
+            // Fall back: write to temp and copy via elevated PowerShell
+            try
+            {
+                var tmp = Path.GetTempFileName();
+                File.WriteAllText(tmp, content);
+                var ps = new ProcessStartInfo
+                {
+                    FileName  = "powershell.exe",
+                    Arguments = $"-NoProfile -Command \"Copy-Item '{tmp}' '{WinHostsPath}' -Force; Remove-Item '{tmp}'\"",
+                    Verb      = "runas",
+                    UseShellExecute = true,
+                    CreateNoWindow  = true
+                };
+                var proc = Process.Start(ps);
+                proc?.WaitForExit(8000);
+                TxtWinHostsStatus.Text = proc?.ExitCode == 0
+                    ? "Guardado correctamente (elevado)"
+                    : "Error al guardar (revisa permisos)";
+            }
+            catch (Exception ex)
+            {
+                TxtWinHostsStatus.Text = $"Error: {ex.Message}";
+            }
+        }
+
+        private void BtnOpenWinHostsNotepad_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName        = "notepad.exe",
+                    Arguments       = WinHostsPath,
+                    Verb            = "runas",
+                    UseShellExecute = true
+                });
+                TxtWinHostsStatus.Text = "Notepad abierto (admin)";
+            }
+            catch (Exception ex)
+            {
+                TxtWinHostsStatus.Text = $"Error: {ex.Message}";
+            }
+        }
+
+        // ── Theme selector ────────────────────────────────────────────
+        private void ThemeSwatch_Click(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is not Border b || b.Tag is not string theme) return;
+
+            ThemeManager.Apply(theme);
+            App.Config.IconTheme = theme;
+            App.Config.Save();
+
+            HighlightActiveSwatch(theme);
+            TxtThemeStatus.Text = $"Tema aplicado: {theme}";
+        }
+
+        private void HighlightActiveSwatch(string theme)
+        {
+            var swatches = new[] { ThemeDefault, ThemeBlue, ThemeOrange, ThemePurple, ThemeRed, ThemeYellow, ThemeGreen };
+            var active   = new SolidColorBrush(Color.FromRgb(0x00, 0xFF, 0x88));
+            var inactive = new SolidColorBrush(Color.FromRgb(0x1A, 0x2A, 0x3A));
+            var activeBg = new SolidColorBrush(Color.FromRgb(0x00, 0x22, 0x11));
+            var inactiveBg = new SolidColorBrush(Color.FromRgb(0x0D, 0x1A, 0x2A));
+
+            foreach (var s in swatches)
+            {
+                bool isActive = s.Tag?.ToString() == theme;
+                s.BorderBrush = isActive ? active : inactive;
+                s.Background  = isActive ? activeBg : inactiveBg;
+            }
+        }
+
+        // ── Visual theme (full re-skin) selector ──────────────────────
+        private void VisualTheme_Click(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is not Border b || b.Tag is not string theme) return;
+
+            ThemeManager.ApplyVisualTheme(theme);
+            App.Config.VisualTheme = theme;
+            App.Config.Save();
+
+            HighlightActiveVisualSwatch(theme);
+            TxtVisualThemeStatus.Text = $"Estilo aplicado: {ThemeManager.DisplayName(theme)}";
+        }
+
+        private void HighlightActiveVisualSwatch(string theme)
+        {
+            var swatches = new[] { VThemeDefault, VThemeHavoc };
+            var inactive = new SolidColorBrush(Color.FromRgb(0x1A, 0x2A, 0x3A));
+            var accent   = theme == "havoc"
+                ? new SolidColorBrush(Color.FromRgb(0xBD, 0x93, 0xF9))
+                : new SolidColorBrush(Color.FromRgb(0x00, 0xFF, 0x88));
+
+            foreach (var s in swatches)
+                s.BorderBrush = s.Tag?.ToString() == theme ? accent : inactive;
         }
 
         private static string ToWslPath(string winPath) =>

@@ -1,7 +1,7 @@
 <UserControl x:Class="RedTeamPro.Views.FfufView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#07090E">
+             Background="{DynamicResource BgPrimary}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -17,7 +17,7 @@
                 </LinearGradientBrush>
             </Border.Background>
             <StackPanel Orientation="Horizontal">
-                <Image Source="Assets/Networking Manager.ico" Width="20" Height="20" Margin="0,0,10,0"/>
+                <Image Source="{DynamicResource ico_Networking_Manager}"  Width="20" Height="20" Margin="0,0,10,0"/>
                 <StackPanel>
                     <TextBlock Text="FFUF — FAST WEB FUZZER" Foreground="#00FF88" FontSize="14" FontWeight="Bold"/>
                     <TextBlock Text="directory · parameter · vhost · LFI fuzzing" Foreground="#3A5577" FontSize="10"/>
@@ -157,7 +157,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <Border Grid.Row="0" Background="#060C14" Padding="14,8" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1">
+                <Border Grid.Row="0" Background="{DynamicResource InkBg2}" Padding="14,8" BorderBrush="#1A2A3A" BorderThickness="0,0,0,1">
                     <Grid>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock x:Name="TxtStatus" Text="Checking SecLists..." Foreground="#6B8099" FontFamily="Consolas" FontSize="12"/>

@@ -3,17 +3,17 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="RedTeamPro" Height="900" Width="1400"
         MinHeight="650" MinWidth="1000"
-        Background="#080E16"
+        Background="{DynamicResource BgPrimary}"
         WindowStyle="None" ResizeMode="CanResizeWithGrip">
 
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="46" ResizeBorderThickness="6" UseAeroCaptionButtons="False"/>
+        <WindowChrome CaptionHeight="37" ResizeBorderThickness="6" UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
         <Style x:Key="NavBtn" TargetType="RadioButton">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#7A90AA"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="0,11"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -28,20 +28,20 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#111D2A"/>
-                                <Setter Property="Foreground" Value="#E2EEFF"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource NavHoverBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="bd" Property="Background">
                                     <Setter.Value>
                                         <LinearGradientBrush StartPoint="1,0" EndPoint="0,0">
-                                            <GradientStop Color="#152234" Offset="0"/>
-                                            <GradientStop Color="#0C1620" Offset="1"/>
+                                            <GradientStop Color="{DynamicResource C_NavSelTop}" Offset="0"/>
+                                            <GradientStop Color="{DynamicResource C_NavSelBot}" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Setter.Value>
                                 </Setter>
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#00FF88"/>
-                                <Setter Property="Foreground" Value="#00FF88"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentGreen}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentGreen}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -50,102 +50,106 @@
         </Style>
 
         <Style x:Key="NavCategory" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#3A5577"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextFaint}"/>
             <Setter Property="FontSize" Value="10"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Margin" Value="16,14,0,4"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
         </Style>
 
-        <Style x:Key="WinBtn" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#6B8099"/>
+        <!-- Mac traffic-light button base -->
+        <Style x:Key="MacBtn" TargetType="Button">
+            <Setter Property="Width" Value="14"/>
+            <Setter Property="Height" Value="14"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Width" Value="42"/>
-            <Setter Property="Height" Value="46"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Padding" Value="0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{TemplateBinding Background}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid>
+                            <Ellipse x:Name="circle" Fill="{TemplateBinding Background}"/>
+                            <TextBlock x:Name="lbl" Text="{TemplateBinding Content}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       FontSize="9" FontWeight="Bold"
+                                       Foreground="#00000066" Opacity="0"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#1A2A3A"/>
-                                <Setter Property="Foreground" Value="#D4E1F0"/>
+                                <Setter TargetName="lbl" Property="Opacity" Value="1"/>
+                                <Setter TargetName="circle" Property="Opacity" Value="0.85"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <Style x:Key="WinBtnClose" TargetType="Button" BasedOn="{StaticResource WinBtn}">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{TemplateBinding Background}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#CC0022"/>
-                                <Setter Property="Foreground" Value="White"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <Style x:Key="MacBtnClose" TargetType="Button" BasedOn="{StaticResource MacBtn}">
+            <Setter Property="Background" Value="#FF5F57"/>
+            <Setter Property="Content" Value="?"/>
+        </Style>
+        <Style x:Key="MacBtnMin" TargetType="Button" BasedOn="{StaticResource MacBtn}">
+            <Setter Property="Background" Value="#FFBD2E"/>
+            <Setter Property="Content" Value="-"/>
+        </Style>
+        <Style x:Key="MacBtnMax" TargetType="Button" BasedOn="{StaticResource MacBtn}">
+            <Setter Property="Background" Value="#28C840"/>
+            <Setter Property="Content" Value="+"/>
         </Style>
     </Window.Resources>
 
     <Grid>
+        <!-- Global zoom-out: scales the whole UI down (like browser zoom out) -->
+        <Grid.LayoutTransform>
+            <ScaleTransform ScaleX="0.8" ScaleY="0.8"/>
+        </Grid.LayoutTransform>
         <Grid.RowDefinitions>
             <RowDefinition Height="46"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="26"/>
         </Grid.RowDefinitions>
 
-        <!-- ════════════ TITLE BAR ════════════ -->
-        <Border Grid.Row="0" BorderBrush="#1E3048" BorderThickness="0,0,0,1">
+        <!-- ═══════════ TITLE BAR ═══════════ -->
+        <Border Grid.Row="0" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,0,1">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="#0E1622" Offset="0"/>
-                    <GradientStop Color="#080E18" Offset="1"/>
+                    <GradientStop Color="{DynamicResource C_TitleTop}" Offset="0"/>
+                    <GradientStop Color="{DynamicResource C_TitleBot}" Offset="1"/>
                 </LinearGradientBrush>
             </Border.Background>
-            <Grid>
+                        <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="210"/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Logo -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
-                    <TextBlock Text="⬡" Foreground="#00FF88" FontSize="20" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="RedTeamPro" Foreground="#00FF88" FontSize="14" FontWeight="Bold"/>
-                        <TextBlock Text="Pentesting Framework" Foreground="#2A4060" FontSize="9"/>
-                    </StackPanel>
+                <!-- Mac traffic lights - LEFT -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal"
+                            VerticalAlignment="Center" Margin="14,0,16,0">
+                    <Button Style="{StaticResource MacBtnClose}" Click="BtnClose_Click"    Margin="0,0,8,0"/>
+                    <Button Style="{StaticResource MacBtnMin}"   Click="BtnMinimize_Click" Margin="0,0,8,0"/>
+                    <Button x:Name="BtnMaximize" Style="{StaticResource MacBtnMax}" Click="BtnMaximize_Click"/>
                 </StackPanel>
 
-                <!-- Center spacer -->
-                <Border Grid.Column="1"/>
-
-                <!-- Window controls -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="─" Style="{StaticResource WinBtn}" Click="BtnMinimize_Click"/>
-                    <Button x:Name="BtnMaximize" Content="□" Style="{StaticResource WinBtn}" Click="BtnMaximize_Click"/>
-                    <Button Content="✕" Style="{StaticResource WinBtnClose}" Click="BtnClose_Click"/>
+                <!-- App logo + title — CENTER -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image Source="pack://application:,,,/Assets/logo.ico"
+                           Width="20" Height="20" Margin="0,0,9,0"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           VerticalAlignment="Center"/>
+                    <TextBlock Text="RedTeamPro" Foreground="{DynamicResource TextTitle}"
+                               FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </StackPanel>
+
+                <!-- Right spacer -->
+                <Border Grid.Column="2" Width="80"/>
             </Grid>
         </Border>
 
-        <!-- ════════════ MAIN AREA ════════════ -->
+        <!-- ═══════════ MAIN AREA ═══════════ -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="210"/>
@@ -157,8 +161,8 @@
             <Border Grid.Column="0">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="1,0" EndPoint="0,0">
-                        <GradientStop Color="#0C1117" Offset="0"/>
-                        <GradientStop Color="#090D14" Offset="1"/>
+                        <GradientStop Color="{DynamicResource C_SideTop}" Offset="0"/>
+                        <GradientStop Color="{DynamicResource C_SideBot}" Offset="1"/>
                     </LinearGradientBrush>
                 </Border.Background>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -169,7 +173,7 @@
                         <RadioButton x:Name="NavDashboard" Style="{StaticResource NavBtn}"
                                      IsChecked="True" GroupName="MainNav" Click="Nav_Click" Tag="Dashboard">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Networking Manager.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Networking_Manager}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Dashboard" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -177,7 +181,7 @@
                         <RadioButton x:Name="NavTerminal" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Terminal">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Server Linux.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Server_Linux}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="WSL Terminal" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -187,7 +191,7 @@
                         <RadioButton x:Name="NavNmap" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Nmap">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Scan Wi-Fi.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Scan_WiFi}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Nmap Scanner" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -195,7 +199,7 @@
                         <RadioButton x:Name="NavGobuster" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Gobuster">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/DNS.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_DNS}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Gobuster" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -203,15 +207,23 @@
                         <RadioButton x:Name="NavFfuf" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Ffuf">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Networking Manager.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Networking_Manager}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="ffuf" FontFamily="Segoe UI" FontSize="13"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavFeroxbuster" Style="{StaticResource NavBtn}"
+                                     GroupName="MainNav" Click="Nav_Click" Tag="Feroxbuster">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="{DynamicResource ico_Globe_Network}" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <TextBlock Text="Feroxbuster" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
 
                         <RadioButton x:Name="NavNikto" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Nikto">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Cloud Vulnerability.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Cloud_Vulnerability}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Nikto" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -219,7 +231,7 @@
                         <RadioButton x:Name="NavWebRecon" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="WebRecon">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Internet.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Internet}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Web Fingerprint" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -227,8 +239,16 @@
                         <RadioButton x:Name="NavNetRecon" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="NetRecon">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Globe Network.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Globe_Network}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Net Recon" FontFamily="Segoe UI" FontSize="13"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="NavDns" Style="{StaticResource NavBtn}"
+                                     GroupName="MainNav" Click="Nav_Click" Tag="Dns">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="{DynamicResource ico_DNS}"  Width="16" Height="16" Margin="0,0,9,0"/>
+                                <TextBlock Text="DNS Lookup" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
 
@@ -237,7 +257,7 @@
                         <RadioButton x:Name="NavEnum" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Enum">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/FTP Server.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_FTP_Server}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Enumeration" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -245,17 +265,35 @@
                         <RadioButton x:Name="NavSearchsploit" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Searchsploit">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Cloud Vulnerability.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Cloud_Vulnerability}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Searchsploit" FontFamily="Segoe UI" FontSize="13"/>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <TextBlock Text="WINDOWS ATTACKS" Style="{StaticResource NavCategory}"/>
+
+                        <RadioButton x:Name="NavWindowsAttacks" Style="{StaticResource NavBtn}"
+                                     GroupName="MainNav" Click="Nav_Click" Tag="WindowsAttacks">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="{DynamicResource ico_Administrative_Tools}" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <TextBlock Text="Windows Attacks" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
 
                         <TextBlock Text="ATTACKS" Style="{StaticResource NavCategory}"/>
 
+                        <RadioButton x:Name="NavSqlmap" Style="{StaticResource NavBtn}"
+                                     GroupName="MainNav" Click="Nav_Click" Tag="Sqlmap">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="{DynamicResource ico_Cloud_Vulnerability}" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <TextBlock Text="SQLMap" FontFamily="Segoe UI" FontSize="13"/>
+                            </StackPanel>
+                        </RadioButton>
+
                         <RadioButton x:Name="NavBrute" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Brute">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Wi-Fi Password.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_WiFi_Password}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Brute Force" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -263,7 +301,7 @@
                         <RadioButton x:Name="NavHashcat" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Hashcat">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Wi-Fi Password.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Administrative_Tools}" Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Hashcat" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -271,7 +309,7 @@
                         <RadioButton x:Name="NavWifite" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Wifite">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Scan Wi-Fi.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Scan_WiFi}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Wifite2" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -279,7 +317,7 @@
                         <RadioButton x:Name="NavReaver" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Reaver">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Wi-Fi Password.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Router_Symbol}" Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Reaver" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -287,7 +325,7 @@
                         <RadioButton x:Name="NavPixie" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Pixie">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Wi-Fi Password.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Scan_WiFi}" Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Pixiewps" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -297,7 +335,7 @@
                         <RadioButton x:Name="NavNetcat" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Netcat">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Network.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Network}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Netcat" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -307,7 +345,7 @@
                         <RadioButton x:Name="NavPrivEsc" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="PrivEsc">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Network.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Network}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Privilege Esc." FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -315,7 +353,7 @@
                         <RadioButton x:Name="NavCveSearch" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="CveSearch">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/DNS.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_DNS}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="CVE Search" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -323,7 +361,7 @@
                         <RadioButton x:Name="NavBurp" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Burp">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Globe Network.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Globe_Network}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Burp Suite" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -333,7 +371,7 @@
                         <RadioButton x:Name="NavTunnels" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Tunnels">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/VPN.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_VPN}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Tunnels" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -343,7 +381,7 @@
                         <RadioButton x:Name="NavScript" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Script">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Server Linux.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Server_Linux}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Script Runner" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -351,7 +389,7 @@
                         <RadioButton x:Name="NavWireshark" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Wireshark">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Network.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Network}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Wireshark" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -359,7 +397,7 @@
                         <RadioButton x:Name="NavCurl" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Curl">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Internet.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Internet}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Curl" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -369,7 +407,7 @@
                         <RadioButton x:Name="NavCherryTree" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="CherryTree">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Router Symbol.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Router_Symbol}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="CherryTree" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -377,7 +415,7 @@
                         <RadioButton x:Name="NavOllama" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Ollama">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Server Linux.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Server_Linux}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="IA Local" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -385,7 +423,7 @@
                         <RadioButton x:Name="NavClaude" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Claude">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Networking Manager.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Cloud_Access}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Claude AI" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -395,7 +433,7 @@
                         <RadioButton x:Name="NavNotes" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Notes">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Router Symbol.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Router_Symbol}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Notes" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -403,7 +441,7 @@
                         <RadioButton x:Name="NavSettings" Style="{StaticResource NavBtn}"
                                      GroupName="MainNav" Click="Nav_Click" Tag="Settings">
                             <StackPanel Orientation="Horizontal">
-                                <Image Source="Assets/Administrative Tools.ico" Width="16" Height="16" Margin="0,0,9,0"/>
+                                <Image Source="{DynamicResource ico_Administrative_Tools}"  Width="16" Height="16" Margin="0,0,9,0"/>
                                 <TextBlock Text="Settings" FontFamily="Segoe UI" FontSize="13"/>
                             </StackPanel>
                         </RadioButton>
@@ -413,19 +451,19 @@
             </Border>
 
             <!-- Sidebar border -->
-            <Rectangle Grid.Column="1" Fill="#1E3048"/>
+            <Rectangle Grid.Column="1" Fill="{DynamicResource BorderColor}"/>
 
             <!-- ── CONTENT ── -->
-            <ContentControl x:Name="MainContent" Grid.Column="2" Background="#07090E"
+            <ContentControl x:Name="MainContent" Grid.Column="2" Background="{DynamicResource BgPrimary}"
                             Focusable="False"/>
         </Grid>
 
-        <!-- ════════════ STATUS BAR ════════════ -->
-        <Border Grid.Row="2" BorderBrush="#1E3048" BorderThickness="0,1,0,0">
+        <!-- ═══════════ STATUS BAR ═══════════ -->
+        <Border Grid.Row="2" BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,1,0,0">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="#060C14" Offset="0"/>
-                    <GradientStop Color="#040910" Offset="1"/>
+                    <GradientStop Color="{DynamicResource C_StatusTop}" Offset="0"/>
+                    <GradientStop Color="{DynamicResource C_StatusBot}" Offset="1"/>
                 </LinearGradientBrush>
             </Border.Background>
             <Grid Margin="12,0">
@@ -437,14 +475,14 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock x:Name="TxtStatus" Grid.Column="0"
-                           Text="Ready" Foreground="#3A5060"
+                           Text="Ready" Foreground="{DynamicResource TextFaint2}"
                            FontFamily="Cascadia Code, Consolas" FontSize="11"
                            VerticalAlignment="Center"/>
 
                 <!-- Listener indicator — click to toggle nc -lvnp 4444 -->
                 <Button x:Name="BtnListenerIndicator" Grid.Column="1"
                         Margin="0,0,14,0" Padding="9,0" Height="18"
-                        Background="#0D1A2A" BorderBrush="#1A2A3A" BorderThickness="1"
+                        Background="{DynamicResource ChipBg}" BorderBrush="{DynamicResource ChipBorder}" BorderThickness="1"
                         Cursor="Hand" WindowChrome.IsHitTestVisibleInChrome="True"
                         Click="BtnListenerIndicator_Click"
                         ToolTip="Click: iniciar / detener nc -lvnp 4444 en Kali WSL">
@@ -458,7 +496,7 @@
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="bd" Property="Background" Value="#162030"/>
+                                    <Setter TargetName="bd" Property="Background" Value="{DynamicResource ChipHover}"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -475,13 +513,13 @@
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal"
                             VerticalAlignment="Center" Margin="0,0,16,0">
-                    <Ellipse x:Name="WslDot" Width="7" Height="7" Fill="#FF3355" Margin="0,0,5,0"/>
-                    <TextBlock x:Name="TxtWslInfo" Text="WSL: checking..." Foreground="#3A5060"
+                    <Ellipse x:Name="WslDot" Width="7" Height="7" Fill="{DynamicResource AccentRed}" Margin="0,0,5,0"/>
+                    <TextBlock x:Name="TxtWslInfo" Text="WSL: checking..." Foreground="{DynamicResource TextFaint2}"
                                FontFamily="Cascadia Code, Consolas" FontSize="11"/>
                 </StackPanel>
 
-                <TextBlock Grid.Column="3" Text="RedTeamPro v3.0" Foreground="#1A2A3A"
-                           FontFamily="Consolas" FontSize="10" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="3" Text="RedTeamPro v5.5" Foreground="{DynamicResource TextFaint2}"
+                           FontFamily="Consolas" FontSize="10" VerticalAlignment="Center" Opacity="0.7"/>
             </Grid>
         </Border>
     </Grid>

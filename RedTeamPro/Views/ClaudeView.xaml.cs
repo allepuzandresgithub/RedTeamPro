@@ -1,11 +1,13 @@
 using System;
+using System.Diagnostics;
 using System.IO;
-using System.Net.Http;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using Newtonsoft.Json.Linq;
+using System.Windows.Input;
+using System.Windows.Media;
 using RedTeamPro.Models;
 
 namespace RedTeamPro.Views
@@ -13,190 +15,226 @@ namespace RedTeamPro.Views
     public partial class ClaudeView : UserControl
     {
         private CancellationTokenSource? _cts;
-        private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromMinutes(10) };
-        private const string ApiUrl = "https://api.anthropic.com/v1/messages";
+        private bool _hasConversation;
 
         public ClaudeView()
         {
             InitializeComponent();
-            Loaded += (_, _) =>
+            Loaded += async (_, _) =>
             {
-                if (!string.IsNullOrEmpty(App.Config.ClaudeApiKey))
-                    TxtApiKey.Password = App.Config.ClaudeApiKey;
-                for (int i = 0; i < CmbModel.Items.Count; i++)
-                {
-                    if (CmbModel.Items[i] is ComboBoxItem item &&
-                        item.Tag?.ToString() == App.Config.ClaudeModel)
-                    { CmbModel.SelectedIndex = i; break; }
-                }
                 TxtKbCount.Text = $"KB: {KnowledgeBase.Count()} machines";
+                SelectModelFromConfig();
+                await DetectSessionAsync();
             };
         }
 
-        private string ApiKey => TxtApiKey.Password;
-        private string SelectedModel => (CmbModel.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "claude-sonnet-4-6";
-        private bool IncludeKb => ChkIncludeKb.IsChecked == true;
-
-        private bool ValidateApiKey()
+        private void SelectModelFromConfig()
         {
-            if (string.IsNullOrEmpty(ApiKey))
-            {
-                AppendOut("[!] Introduce tu API Key de Anthropic.\n");
-                return false;
-            }
-            App.Config.ClaudeApiKey = ApiKey;
+            for (int i = 0; i < CmbModel.Items.Count; i++)
+                if (CmbModel.Items[i] is ComboBoxItem it && it.Tag?.ToString() == App.Config.ClaudeModel)
+                { CmbModel.SelectedIndex = i; return; }
+        }
+
+        private string SelectedModel => (CmbModel.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "";
+
+        private void CmbModel_Changed(object sender, SelectionChangedEventArgs e)
+        {
             App.Config.ClaudeModel = SelectedModel;
-            return true;
         }
 
-        private async void BtnAnalyzeScan_Click(object sender, RoutedEventArgs e)
+        // ── Session detection ─────────────────────────────────────────────────
+        private async Task DetectSessionAsync()
         {
-            if (!ValidateApiKey()) return;
-            var prompt = "Analiza el siguiente output de escaneo/enumeración. Identifica servicios, versiones vulnerables, posibles vectores de ataque y prioriza los hallazgos. Si hay información de máquinas anteriores en el contexto, compara patrones.\n\nPega aquí el output a analizar (o escríbelo en el chat):";
-            await SendToClaudeWithContext(prompt, "Analizando scan...");
+            SetSession("Comprobando sesión…", 0x7A, 0x90, 0xAA);
+            const string cmd =
+                "if ! command -v claude >/dev/null 2>&1; then echo __NOCLI__; else " +
+                "ver=$(claude --version 2>/dev/null | head -n1); " +
+                "if [ -f \"$HOME/.claude/.credentials.json\" ] || grep -qs oauthAccount \"$HOME/.claude.json\" 2>/dev/null || [ -n \"$ANTHROPIC_API_KEY\" ]; " +
+                "then echo \"__SESSION__|$ver\"; else echo \"__NOSESSION__|$ver\"; fi; fi";
+            string res;
+            try { res = await App.Wsl.RunAsync(cmd); }
+            catch { SetSession("No se pudo comprobar (¿WSL activo?)", 0xFF, 0xB8, 0x00); return; }
+
+            res = Services.WslService.StripAnsi(res).Trim();
+            if (res.Contains("__NOCLI__"))
+                SetSession("✗ Claude Code NO instalado.\nPulsa «Instalar Claude Code».", 0xFF, 0x55, 0x55);
+            else if (res.Contains("__SESSION__"))
+            {
+                var ver = After(res, "__SESSION__|").Trim();
+                SetSession($"✓ Sesión activa.\n{ver}", 0x50, 0xFA, 0x7B);
+            }
+            else if (res.Contains("__NOSESSION__"))
+            {
+                var ver = After(res, "__NOSESSION__|").Trim();
+                SetSession($"✗ Sin sesión iniciada.\n{ver}\nPulsa «Crear sesión (login)».", 0xFF, 0xB8, 0x00);
+            }
+            else
+                SetSession("No se pudo determinar el estado.", 0x7A, 0x90, 0xAA);
         }
 
-        private async void BtnNextSteps_Click(object sender, RoutedEventArgs e)
+        private static string After(string s, string marker)
         {
-            if (!ValidateApiKey()) return;
-            var target = App.Config.Target;
-            var prompt = $"Basándote en la información disponible del target {(string.IsNullOrEmpty(target) ? "(sin definir)" : target)} y el conocimiento de máquinas anteriores, sugiere los próximos pasos a seguir en el pentesting. Incluye comandos específicos, herramientas y técnicas ordenadas por prioridad.";
-            await SendToClaudeWithContext(prompt, "Sugiriendo próximos pasos...");
+            var i = s.IndexOf(marker, StringComparison.Ordinal);
+            if (i < 0) return "";
+            var rest = s[(i + marker.Length)..];
+            var nl = rest.IndexOfAny(new[] { '\r', '\n' });
+            return nl >= 0 ? rest[..nl] : rest;
         }
 
-        private async void BtnKbSimilarities_Click(object sender, RoutedEventArgs e)
+        private void SetSession(string text, byte r, byte g, byte b)
         {
-            if (!ValidateApiKey()) return;
-            var target = App.Config.Target;
-            var prompt = $"Analiza los reportes de máquinas anteriores en la Knowledge Base e identifica similitudes con el target actual ({(string.IsNullOrEmpty(target) ? "sin definir" : target)}). Busca patrones en servicios, vulnerabilidades, técnicas de explotación y escalación de privilegios que se repitan.";
-            await SendToClaudeWithContext(prompt, "Buscando similitudes...");
+            TxtSessionStatus.Text = text;
+            TxtSessionStatus.Foreground = new SolidColorBrush(Color.FromRgb(r, g, b));
         }
 
-        private async void BtnGenReport_Click(object sender, RoutedEventArgs e)
+        private async void BtnCheckSession_Click(object sender, RoutedEventArgs e)
         {
-            if (!ValidateApiKey()) return;
-            var target = App.Config.Target;
-            var prompt = $"Genera un borrador de reporte de pentesting para el target {(string.IsNullOrEmpty(target) ? "(sin definir)" : target)} basándote en la información disponible. Incluye: resumen ejecutivo, hallazgos, severidad, evidencias necesarias y recomendaciones.";
-            await SendToClaudeWithContext(prompt, "Generando reporte...");
+            await DetectSessionAsync();
+            AppendOut("\n[*] Probando sesión en vivo (claude -p)…\n");
+            SetStatus("Probando sesión…");
+            _cts?.Cancel(); _cts = new CancellationTokenSource();
+            const string live =
+                "command -v claude >/dev/null 2>&1 || { echo '[!] Claude Code no instalado.'; exit 0; }; " +
+                "printf '%s' 'responde unicamente con: SESSION_OK' | claude -p 2>&1 | head -n 30";
+            try { await App.Tools.RunAsync(live, AppendLineInvoke, _cts.Token); SetStatus("Done"); }
+            catch (OperationCanceledException) { SetStatus("Cancelado"); }
+            catch (Exception ex) { AppendOut("[!] " + ex.Message + "\n"); SetStatus("Error"); }
+        }
+
+        private void BtnLogin_Click(object sender, RoutedEventArgs e) =>
+            OpenInTerminal("echo '>> Para iniciar sesion sigue el enlace del navegador. Dentro de claude usa /login y /exit.'; claude");
+
+        private void BtnInstall_Click(object sender, RoutedEventArgs e) =>
+            OpenInTerminal("echo '>> Instalando Claude Code (npm, requiere Node.js)...'; npm install -g @anthropic-ai/claude-code; echo; echo '>> Listo. Vuelve y pulsa Comprobar sesion, luego Crear sesion.'");
+
+        private void OpenInTerminal(string inner)
+        {
+            var distro = App.Config.WslDistro;
+            var full = inner + "; exec bash";
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "wt.exe",
+                    Arguments = $"wsl.exe -d {distro} -- bash -lic \"{full}\"",
+                    UseShellExecute = true
+                });
+                SetStatus("Abierto en terminal WSL.");
+            }
+            catch
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = "wsl.exe",
+                        Arguments = $"-d {distro} -- bash -lic \"{full}\"",
+                        UseShellExecute = true
+                    });
+                    SetStatus("Abierto en WSL.");
+                }
+                catch (Exception ex) { AppendOut("[!] No se pudo abrir terminal: " + ex.Message + "\n"); }
+            }
+        }
+
+        // ── Quick actions ─────────────────────────────────────────────────────
+        private async void BtnAnalyzeScan_Click(object sender, RoutedEventArgs e) =>
+            await Send("Analiza el output de escaneo/enumeración más reciente (si no lo tienes, pídemelo). Identifica servicios, versiones vulnerables, vectores de ataque y prioriza los hallazgos con comandos concretos.", "Analizando…");
+
+        private async void BtnNextSteps_Click(object sender, RoutedEventArgs e) =>
+            await Send($"Sugiere los próximos pasos de pentesting para el target {Target()}. Comandos específicos, herramientas y técnicas ordenadas por prioridad.", "Sugiriendo pasos…");
+
+        private async void BtnKbSimilarities_Click(object sender, RoutedEventArgs e) =>
+            await Send($"Compara el target actual ({Target()}) con las máquinas anteriores de la Knowledge Base e identifica patrones que se repitan (servicios, vulns, explotación, privesc).", "Buscando similitudes…");
+
+        private async void BtnGenReport_Click(object sender, RoutedEventArgs e) =>
+            await Send($"Genera un borrador de reporte de pentesting para {Target()}: resumen ejecutivo, hallazgos, severidad, evidencias y recomendaciones.", "Generando reporte…");
+
+        private static string Target()
+        {
+            var t = App.Config.Target;
+            return string.IsNullOrEmpty(t) ? "(sin definir)" : t;
+        }
+
+        // ── Chat ──────────────────────────────────────────────────────────────
+        private void TxtMessage_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+            {
+                e.Handled = true;
+                BtnSend_Click(sender, e);
+            }
         }
 
         private async void BtnSend_Click(object sender, RoutedEventArgs e)
         {
             var msg = TxtMessage.Text.Trim();
             if (string.IsNullOrEmpty(msg)) { AppendOut("[!] Escribe un mensaje.\n"); return; }
-            if (!ValidateApiKey()) return;
-            await SendToClaudeWithContext(msg, "Procesando...");
             TxtMessage.Text = "";
+            await Send(msg, "Procesando…");
         }
 
-        private async Task SendToClaudeWithContext(string userMessage, string statusMsg)
+        private async Task Send(string userMsg, string status)
         {
             _cts?.Cancel();
             _cts = new CancellationTokenSource();
 
-            var systemPrompt = "Eres un asistente experto en pentesting y red teaming. Respondes en español. Eres directo, práctico y proporcionas comandos y técnicas específicas.";
+            var prompt = BuildPrompt(userMsg);
+            AppendOut($"\n[TÚ] {userMsg}\n\n[CLAUDE] ");
+            SetStatus(status);
 
-            if (IncludeKb)
-            {
-                var kb = KnowledgeBase.BuildContext();
-                systemPrompt += $"\n\nTienes acceso a reportes de máquinas anteriores como referencia:\n{kb}";
-            }
-
-            var target = App.Config.Target;
-            if (!string.IsNullOrEmpty(target))
-                systemPrompt += $"\n\nTarget actual: {target}";
-
-            AppendOut($"\n[USER] {userMessage}\n\n[CLAUDE] ");
-            SetStatus(statusMsg);
-
+            var cmd = BuildClaudeCmd(prompt);
             try
             {
-                var body = new JObject
-                {
-                    ["model"] = SelectedModel,
-                    ["max_tokens"] = 4096,
-                    ["system"] = systemPrompt,
-                    ["stream"] = true,
-                    ["messages"] = new JArray
-                    {
-                        new JObject
-                        {
-                            ["role"] = "user",
-                            ["content"] = userMessage
-                        }
-                    }
-                };
-
-                var request = new HttpRequestMessage(HttpMethod.Post, ApiUrl)
-                {
-                    Content = new StringContent(body.ToString(), Encoding.UTF8, "application/json")
-                };
-                request.Headers.Add("x-api-key", ApiKey);
-                request.Headers.Add("anthropic-version", "2023-06-01");
-
-                using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, _cts.Token);
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    var errorBody = await response.Content.ReadAsStringAsync(_cts.Token);
-                    AppendOut($"\n[!] Error {response.StatusCode}: {errorBody}\n");
-                    SetStatus("Error");
-                    return;
-                }
-
-                using var stream = await response.Content.ReadAsStreamAsync(_cts.Token);
-                using var reader = new StreamReader(stream);
-
-                while (!reader.EndOfStream && !_cts.Token.IsCancellationRequested)
-                {
-                    var line = await reader.ReadLineAsync();
-                    if (string.IsNullOrEmpty(line) || !line.StartsWith("data: ")) continue;
-
-                    var json = line[6..];
-                    if (json == "[DONE]") break;
-
-                    try
-                    {
-                        var obj = JObject.Parse(json);
-                        var type = obj["type"]?.ToString();
-
-                        if (type == "content_block_delta")
-                        {
-                            var text = obj["delta"]?["text"]?.ToString() ?? "";
-                            if (!string.IsNullOrEmpty(text))
-                                Dispatcher.BeginInvoke(() => AppendOut(text));
-                        }
-                        else if (type == "error")
-                        {
-                            var errMsg = obj["error"]?["message"]?.ToString() ?? "Unknown error";
-                            Dispatcher.BeginInvoke(() => AppendOut($"\n[!] Error: {errMsg}\n"));
-                            break;
-                        }
-                    }
-                    catch { }
-                }
-
-                Dispatcher.BeginInvoke(() =>
-                {
-                    AppendOut("\n");
-                    SetStatus("Done");
-                });
+                await App.Tools.RunAsync(cmd, AppendLineInvoke, _cts.Token);
+                _hasConversation = true;
+                AppendOut("\n");
+                SetStatus("Done");
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) { SetStatus("Cancelado"); }
+            catch (Exception ex) { AppendOut("\n[!] " + ex.Message + "\n"); SetStatus("Error"); }
+        }
+
+        private string BuildPrompt(string msg)
+        {
+            var sb = new StringBuilder();
+            // Only inject the role/context when starting a fresh conversation or
+            // when the user explicitly wants KB context (keeps -c turns short).
+            if (!_hasConversation || ChkIncludeKb.IsChecked == true)
             {
-                SetStatus("Cancelado");
+                sb.AppendLine("[Eres un asistente experto en pentesting y red teaming. Responde en español, directo y práctico, con comandos y técnicas concretas.]");
+                var t = App.Config.Target;
+                if (!string.IsNullOrEmpty(t)) sb.AppendLine($"[Target actual: {t}]");
+                if (ChkIncludeKb.IsChecked == true)
+                {
+                    var kb = KnowledgeBase.BuildContext();
+                    if (!string.IsNullOrWhiteSpace(kb)) sb.AppendLine($"[Máquinas anteriores (KB):\n{kb}]");
+                }
+                sb.AppendLine();
             }
-            catch (Exception ex)
-            {
-                SetStatus("Error");
-                AppendOut($"\n[!] Error: {ex.Message}\n");
-            }
+            sb.Append(msg);
+            return sb.ToString();
+        }
+
+        private string BuildClaudeCmd(string prompt)
+        {
+            var b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(prompt));
+            var flags = "-p";
+            var model = SelectedModel;
+            if (!string.IsNullOrEmpty(model)) flags += $" --model {model}";
+            if (ChkContinue.IsChecked == true && _hasConversation) flags += " -c";
+            // base64 avoids any shell-escaping problems with the prompt content
+            return $"echo '{b64}' | base64 -d | claude {flags} 2>&1";
         }
 
         private void BtnStop_Click(object sender, RoutedEventArgs e) { _cts?.Cancel(); SetStatus("Cancelado"); }
-        private void BtnClear_Click(object sender, RoutedEventArgs e) { TxtOutput.Text = ""; SetStatus("Ready"); }
-        private void SetStatus(string s) => TxtStatus.Text = s;
-        private void AppendOut(string s) { TxtOutput.Text += s; TxtOutput.ScrollToEnd(); }
+
+        private void BtnClear_Click(object sender, RoutedEventArgs e)
+        {
+            TxtOutput.Text = "";
+            _hasConversation = false;     // next send starts a fresh Claude conversation (no -c)
+            SetStatus("Nueva conversación.");
+        }
 
         private void BtnSave_Click(object sender, RoutedEventArgs e)
         {
@@ -207,5 +245,9 @@ namespace RedTeamPro.Views
             };
             if (dlg.ShowDialog() == true) File.WriteAllText(dlg.FileName, TxtOutput.Text);
         }
+
+        private void SetStatus(string s) => TxtStatus.Text = s;
+        private void AppendLineInvoke(string l) => Dispatcher.BeginInvoke(() => { TxtOutput.Text += l + "\n"; TxtOutput.ScrollToEnd(); });
+        private void AppendOut(string s) { TxtOutput.Text += s; TxtOutput.ScrollToEnd(); }
     }
 }
